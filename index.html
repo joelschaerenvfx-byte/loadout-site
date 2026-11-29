@@ -2,66 +2,974 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LoadOut</title>
-<meta name="description" content="LoadOut loads the bar for you, works out your maxes and logs your training.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LoadOut Lifting</title>
+<meta name="description" content="LoadOut Lifting is a strength coach for lifters who run their own plan. It spots a stalled lift, suggests one change that fits and checks two weeks later if it worked. Plates, maxes and a workout log built for barbell lifters.">
+<meta property="og:title" content="LoadOut Lifting">
+<meta property="og:description" content="Break plateaus, load the bar. A strength coach for lifters who run their own plan.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://loadoutlifting.ch/">
+<meta property="og:image" content="https://loadoutlifting.ch/img/plateau.jpg">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="auth/mark-light.png">
+<link rel="apple-touch-icon" href="auth/mark-light.png">
 <style>
+/* A product page in the manner of apple.com: white and light-grey bands, one black band for
+   the feature that matters most, big type, real product shots, no coloured boxes. The one
+   accent is the app's graphite (black in light, white in dark). */
+:root {
+  --page: #FFFFFF; --band: #F5F5F7; --tile: #FFFFFF;
+  --text: #1D1D1F; --text2: #6E6E73; --text3: #86868B;
+  --line: #D2D2D7; --signal: #1D1D1F; --on-signal: #FFFFFF;
+  --nav: rgba(255, 255, 255, .72);
+  --gutter: max(22px, env(safe-area-inset-left));
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
   :root {
-    --ink: #F3F1EC; --slab: #FFFFFF; --line: #DEDAD2;
-    --chalk: #1A1A18; --dust: #6E6C65; --signal: #B83A0B; --on-signal: #FFFFFF;
-    color-scheme: light dark;
+    --page: #000000; --band: #0B0B0C; --tile: #1C1C1E;
+    --text: #F5F5F7; --text2: #A1A1A6; --text3: #86868B;
+    --line: #424245; --signal: #F5F5F7; --on-signal: #000000;
+    --nav: rgba(22, 22, 23, .72);
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #0E0E0D; --slab: #1A1A18; --line: #2E2E2B; --chalk: #F2F0EA; --dust: #8C8A83; --signal: #FF5A1F; --on-signal: #0E0E0D; }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--ink); color: var(--chalk);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  }
-  main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
-  .eyebrow {
-    font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--signal);
-  }
-  h1 {
-    font: 900 40px/1.05 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-    letter-spacing: -.01em; text-transform: uppercase; margin: 12px 0 8px;
-  }
-  .lead { color: var(--dust); margin: 0 0 32px; }
-  h2 {
-    font: 500 13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--dust);
-    margin: 40px 0 12px;
-  }
-  .card { background: var(--slab); border-radius: 22px; padding: 4px 22px; }
-  details { border-top: 1px solid var(--line); padding: 14px 0; }
-  details:first-child { border-top: 0; }
-  summary { cursor: pointer; font-weight: 600; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; float: right; color: var(--dust); font-weight: 400; }
-  details[open] summary::after { content: "–"; }
-  details p { margin: 10px 0 0; color: var(--chalk); }
-  .contact { background: var(--slab); border-radius: 22px; padding: 20px 22px; }
-  .button {
-    display: inline-block; margin-top: 8px; padding: 14px 22px; border-radius: 14px;
-    background: var(--signal); color: var(--on-signal); font-weight: 700; text-decoration: none;
-  }
-  a { color: var(--signal); }
-  footer { margin-top: 48px; color: var(--dust); font-size: 14px; }
-  @media (max-width: 480px) { h1 { font-size: 32px; } }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--text);
+  font: 400 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  letter-spacing: -.022em; -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 var(--gutter); }
+.num { font-variant-numeric: tabular-nums; }
+.display { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+
+/* Local nav: translucent, the page scrolls under it. */
+.localnav {
+  position: sticky; top: 0; z-index: 50; background: var(--nav);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+}
+.localnav.stuck { border-bottom-color: rgba(0, 0, 0, .12); }
+@media (prefers-color-scheme: dark) { .localnav.stuck { border-bottom-color: rgba(255, 255, 255, .1); } }
+.localnav.on-dark { background: rgba(22, 22, 23, .72); color: #F5F5F7; border-bottom-color: rgba(255, 255, 255, .1); }
+.localnav.on-dark .pill-sm { background: #F5F5F7; color: #1D1D1F !important; }
+.localnav .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.localnav .name { font: 600 1.3125rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; text-decoration: none; }
+.localnav nav { display: flex; align-items: center; gap: 24px; font-size: .75rem; letter-spacing: -.01em; }
+.localnav nav a { text-decoration: none; opacity: .8; }
+.localnav nav a:hover { opacity: 1; }
+.pill-sm {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 980px;
+  background: var(--signal); color: var(--on-signal) !important; opacity: 1 !important;
+  font-size: .75rem; font-weight: 400;
+}
+@media (max-width: 640px) { .localnav nav .wide { display: none; } .localnav .name { font-size: 1.1875rem; } }
+
+/* Buttons */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 11px 22px; border-radius: 980px;
+  background: var(--signal); color: var(--on-signal);
+  font-size: 1.0625rem; font-weight: 400; letter-spacing: -.022em; text-decoration: none; border: 0;
+  transition: transform .1s ease-out, opacity .2s;
+}
+a.pill:active { transform: scale(.97); }
+.pill.quiet { background: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+
+/* Hero */
+.hero { text-align: center; padding: 76px 0 0; overflow: hidden; }
+.stage { overflow: hidden; } /* the shots are cut by the black band below, as a product shot is */
+.hero .icon { width: 72px; height: 72px; margin: 0 auto 18px; }
+.hero .eyebrow { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; margin: 0; }
+.hero h1 {
+  font: 600 clamp(3rem, 8.4vw, 5rem)/1.05 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  letter-spacing: -.015em; margin: 10px 0 0;
+}
+.hero .intro {
+  font-size: clamp(1.1875rem, 2.2vw, 1.5rem); line-height: 1.33; letter-spacing: .009em;
+  color: var(--text2); max-width: 34ch; margin: 22px auto 0; font-weight: 500;
+}
+.hero .ctas { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 32px; }
+.hero .ctas small { font-size: .875rem; color: var(--text3); letter-spacing: -.016em; }
+
+.stage { position: relative; height: clamp(440px, 64vw, 720px); margin-top: 32px; }
+.stage .phone { position: absolute; left: 50%; top: 32px; will-change: transform; }
+.stage .center { width: clamp(240px, 30vw, 330px); transform: translateX(-50%); z-index: 2; }
+.stage .side { width: clamp(200px, 25vw, 280px); z-index: 1; top: calc(32px + 8%); }
+.stage .left  { transform: translateX(calc(-50% - 78%)); }
+.stage .right { transform: translateX(calc(-50% + 78%)); }
+@media (max-width: 640px) {
+  .stage { height: 520px; }
+  .stage .center { width: 250px; }
+  .stage .side { width: 200px; }
+  .stage .left  { transform: translateX(calc(-50% - 62%)); }
+  .stage .right { transform: translateX(calc(-50% + 62%)); }
+}
+
+/* Phone: the real screenshots in a titanium-dark frame with the island. Measured in the
+   capture's own pixels: a 1320 × 2868 screen inside a 42 px bezel. */
+.phone {
+  position: relative; aspect-ratio: 1404 / 2952; border-radius: 14.7% / 7%;
+  background: linear-gradient(150deg, #5A5A5E 0%, #232325 14%, #0C0C0D 50%, #1A1A1C 86%, #48484B 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 50px 90px -40px rgba(0, 0, 0, .5);
+}
+.phone .screen {
+  position: absolute; inset: 1.42% 2.99%; border-radius: 12.5% / 5.75%;
+  overflow: hidden; background: #F2F2F7;
+}
+.phone .screen img { width: 100%; height: 100%; object-fit: cover; }
+.phone .screen::after {
+  content: ""; position: absolute; top: 1.15%; left: 50%; transform: translateX(-50%);
+  width: 28.6%; aspect-ratio: 126 / 37; border-radius: 99px; background: #000;
+}
+
+/* Bands */
+.band { padding: 140px 0; }
+.band.grey { background: var(--band); }
+.band.black { background: #000; color: #F5F5F7; }
+.kicker { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; color: var(--text2); margin: 0 0 12px; }
+.band.black .kicker { color: #86868B; }
+h2 {
+  font: 600 clamp(2.5rem, 6vw, 3.5rem)/1.07 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  letter-spacing: -.005em; margin: 0; max-width: 18ch;
+}
+h2 .soft { color: var(--text3); }
+.centered { text-align: center; }
+.centered h2, .centered .lede { margin-left: auto; margin-right: auto; }
+.lede { font-size: clamp(1.1875rem, 2vw, 1.3125rem); line-height: 1.38; letter-spacing: .011em; color: var(--text2); max-width: 40ch; margin: 22px 0 0; }
+.band.black .lede { color: #A1A1A6; }
+
+/* The plateau, drawn large on black */
+.graph { position: relative; max-width: 820px; margin: 80px auto 0; }
+.graph svg { width: 100%; height: auto; overflow: visible; display: block; }
+.graph .line { fill: none; stroke: #F5F5F7; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.graph .gridl { stroke: rgba(255, 255, 255, .14); stroke-width: 1; }
+.graph .dot { fill: #F5F5F7; transition: opacity .25s ease; }
+.graph .halo { fill: none; stroke: #F5F5F7; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.graph text { fill: #86868B; font: 500 13px -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -.01em; }
+.callout {
+  position: absolute; left: 76.1%; top: 4%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  height: 44px; padding: 0 18px 0 14px; border-radius: 980px;
+  background: #F5F5F7; color: #1D1D1F; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em;
+  transition: opacity .3s ease, transform .5s cubic-bezier(.3, 1.2, .4, 1);
+}
+.callout svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.callout.off { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.92); }
+.replay {
+  position: absolute; right: 0; bottom: -56px; width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, .12); color: #F5F5F7; cursor: pointer; display: grid; place-items: center;
+  transition: background .2s, transform .1s ease-out;
+}
+.replay:hover { background: rgba(255, 255, 255, .2); }
+.replay:active { transform: scale(.94); }
+.replay svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.replay.dark { background: rgba(0, 0, 0, .06); color: var(--text); }
+@media (prefers-color-scheme: dark) { .replay.dark { background: rgba(255, 255, 255, .1); } }
+
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 96px; }
+.three h3 { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; margin: 0 0 8px; }
+.three p { margin: 0; color: #A1A1A6; }
+.three b { color: #F5F5F7; font-weight: 600; }
+
+/* Tiles: white on light grey, the way apple.com sets its highlights. */
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 64px; }
+.tile {
+  background: var(--tile); border-radius: 28px; padding: 48px 48px 0; overflow: hidden;
+  display: flex; flex-direction: column; position: relative; min-height: 520px;
+}
+.t-plates { grid-column: span 4; }
+.t-max { grid-column: span 2; }
+.t-hold { grid-column: span 3; }
+.t-auto { grid-column: span 3; }
+.t-small { grid-column: span 2; min-height: 0; padding-bottom: 48px; }
+.tile h3 { font: 600 clamp(1.5rem, 2.6vw, 1.75rem)/1.14 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .007em; margin: 0; max-width: 18ch; }
+.tile h3 .soft { color: var(--text3); }
+.tile p.copy { margin: 10px 0 0; color: var(--text2); max-width: 36ch; }
+.tile .art { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px 0 48px; }
+
+.target { display: flex; align-items: baseline; gap: 8px; }
+.target .big { font: 700 clamp(4.5rem, 9vw, 6.5rem)/.9 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.045em; }
+.target .unit { font-size: 1.75rem; font-weight: 600; color: var(--text2); }
+.change { font-size: 1.0625rem; color: var(--text2); margin: 12px 0 0; min-height: 1.47em; }
+.t-plates h3 { max-width: 24ch; }
+.t-plates .readout { margin-top: 36px; }
+/* The bar, from the app's studio renders, run edge to edge of the tile. */
+.barphoto { position: relative; height: 300px; margin: 12px -48px 0; overflow: hidden; }
+.barphoto > *, .barphoto .plate, .barphoto .contact { position: absolute; left: 0; top: 0; pointer-events: none; }
+.barphoto img { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+.barphoto .plate { transform-origin: 50% 50%; }
+.barphoto .rim {
+  position: absolute; left: 50%; top: 50%; display: flex; align-items: baseline; justify-content: center;
+  white-space: nowrap; transform: translate(-50%, -50%) rotate(-90deg);
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600; letter-spacing: 0; transition: opacity .15s;
+}
+.barphoto .rim small { font-weight: 700; opacity: .82; margin-left: .12em; }
+.barphoto .pool { border-radius: 50%; background: rgba(0, 0, 0, .32); }
+.barphoto .contact { border-radius: 99px; background: rgba(0, 0, 0, .55); }
+.replay.corner { position: absolute; right: 24px; bottom: 24px; }
+
+.est { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 18px; }
+.est .big { font: 700 clamp(3.75rem, 6vw, 4.5rem)/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.045em; }
+.est .unit { font-size: 1.375rem; font-weight: 600; color: var(--text2); }
+.from { color: var(--text2); }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li {
+  display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line);
+  transition: opacity .35s ease, transform .5s cubic-bezier(.25, 1, .4, 1);
+}
+.rows li span { color: var(--text2); }
+.rows li b { font-weight: 600; }
+.rows li.off { opacity: 0; transform: translateY(10px); }
+
+.t-hold .art { align-items: center; text-align: center; }
+.lift { color: var(--text2); margin-bottom: 20px; }
+.disc {
+  position: relative; width: 220px; height: 220px; border: 0; padding: 0; border-radius: 50%;
+  background: none; color: var(--on-signal); cursor: pointer; touch-action: none;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  transition: transform .5s cubic-bezier(.3, 1.4, .4, 1);
+}
+.disc:active, .disc.holding { transform: scale(.96); transition-duration: .12s; }
+.disc:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; }
+.disc svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.disc .track { fill: none; stroke: var(--line); stroke-width: 6; }
+.disc .fill { fill: none; stroke: var(--signal); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset .25s ease-out, opacity 0s .25s; }
+.disc.holding .fill { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .6s linear, opacity 0s; }
+.disc.logged .fill { stroke-dashoffset: 0; opacity: 1; transition: none; }
+.disc .face {
+  position: absolute; inset: 16px; border-radius: 50%; background: var(--signal);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.disc .face::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .35; }
+.disc .w { font: 700 4.25rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.045em; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.3, .4, 1); }
+.disc .r { font-size: .9375rem; opacity: .7; margin-top: 4px; transition: opacity .2s; }
+.disc .tick { position: absolute; width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .45s cubic-bezier(.3, 1.5, .4, 1); }
+.disc.logged .w, .disc.logged .r { opacity: 0; }
+.disc.logged .w { transform: scale(.8); }
+.disc.logged .tick { opacity: 1; transform: none; }
+.setline { margin-top: 20px; color: var(--text2); min-height: 1.47em; }
+
+.t-auto .art { justify-content: flex-end; padding-bottom: 44px; }
+.step-up { display: flex; align-items: flex-end; gap: 14px; height: 210px; }
+.step-up div { flex: 1; border-radius: 10px; background: var(--band); position: relative; }
+@media (prefers-color-scheme: dark) { .step-up div { background: #2C2C2E; } }
+.step-up div.next { background: var(--signal); }
+.step-up span { position: absolute; top: -28px; left: 0; right: 0; text-align: center; font-size: .9375rem; font-weight: 600; color: var(--text2); }
+.step-up div.next span { color: var(--text); }
+.step-keys { display: flex; gap: 14px; margin-top: 12px; }
+.step-keys span { flex: 1; text-align: center; font-size: .875rem; color: var(--text2); letter-spacing: -.01em; white-space: nowrap; }
+.step-keys span:last-child { color: var(--text); font-weight: 600; }
+.huge { font: 700 clamp(4rem, 8vw, 5.5rem)/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.04em; margin: 0 0 26px; }
+
+.t-small .glyph { width: 44px; height: 44px; margin-bottom: 20px; fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.t-small .glyph .dot { fill: var(--text); stroke: none; }
+.t-small .glyph .cut { stroke: var(--tile); stroke-width: 4.6; }
+
+/* Feature grid: an icon, a line of title, a line of text. */
+.features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 56px 40px; margin-top: 64px; }
+.features svg { width: 40px; height: 40px; fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 14px; }
+.features h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em; margin: 0 0 4px; }
+.features p { margin: 0; color: var(--text2); font-size: 1rem; }
+
+/* Free and Pro: two columns of type, no boxes. */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; margin: 64px auto 0; max-width: 820px; text-align: center; }
+.compare h3 { font: 600 2rem/1.12 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .004em; margin: 0; }
+.compare .sub { color: var(--text2); margin: 6px 0 24px; }
+.compare ul { list-style: none; margin: 0; padding: 0; }
+.compare li { padding: 16px 0; border-top: 1px solid var(--line); }
+.fineprint { text-align: center; color: var(--text3); font-size: .8125rem; max-width: 62ch; margin: 40px auto 0; letter-spacing: -.01em; }
+
+.closing { text-align: center; padding: 140px 0 120px; }
+.closing img { width: 120px; height: 120px; margin: 0 auto 26px; }
+.closing h2 { max-width: none; }
+.closing p { color: var(--text2); font-size: 1.3125rem; letter-spacing: .011em; margin: 14px 0 32px; }
+.closing .row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+footer { background: var(--band); color: var(--text3); font-size: .75rem; line-height: 1.33; letter-spacing: -.01em; padding: 20px 0 32px; }
+footer .wrap > * { border-top: 1px solid var(--line); padding-top: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0 0 8px; padding: 0; border: 0; }
+footer .links a { text-decoration: none; color: var(--text2); padding: 0 10px; border-left: 1px solid var(--line); }
+footer .links a:first-child { padding-left: 0; border-left: 0; }
+footer .links a:hover { text-decoration: underline; }
+footer p { margin: 0; border: 0; padding: 0; }
+
+/* Things settle in as they arrive: a short rise, no bounce. */
+.rise { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1); }
+.rise.in { opacity: 1; transform: none; }
+.no-js .rise { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .band { padding: 88px 0; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .t-plates, .t-max, .t-hold, .t-auto { grid-column: span 2; }
+  .t-small { grid-column: span 1; }
+  .features { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr; gap: 36px; margin-top: 96px; }
+  .callout { font-size: .9375rem; height: 38px; }
+}
+@media (max-width: 640px) {
+  .tile { padding: 32px 28px 0; min-height: 0; border-radius: 24px; }
+  .tile .art { padding-bottom: 36px; }
+  .t-small { grid-column: span 2; padding-bottom: 36px; }
+  .barphoto { height: 220px; margin: 8px -28px 0; }
+  .features { grid-template-columns: 1fr; gap: 40px; }
+  .compare { grid-template-columns: 1fr; gap: 56px; }
+  .graph { margin-top: 56px; }
+  .graph text { font-size: 28px; }
+  .callout { top: -10%; left: 50%; }
+  .step-keys span { font-size: .8125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { transform: none; transition: opacity .4s ease; }
+  .callout, .rows li, .disc, .disc .w, .disc .tick { transition-property: opacity; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .localnav { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --text2: #3A3A3C; --text3: #48484A; --line: #8E8E93; }
+}
 </style>
 </head>
-<body>
-<main>
-  <div class="eyebrow">iPhone app · Beta</div>
-  <h1>LoadOut</h1>
-  <p class="lead">LoadOut loads the bar for you, works out your maxes and logs your training. Plate calculator, 1RM, rest timer and a workout log built for barbell lifters.</p>
-  <div class="contact">
-    <p style="margin-top:0">Questions, bugs or ideas: <strong>support@loadoutlifting.ch</strong></p>
-    <a class="button" href="support.html">Support</a>
+<body class="no-js">
+<script>document.body.classList.remove('no-js');</script>
+
+<header class="localnav" id="localnav">
+  <div class="wrap">
+    <a class="name" href="#top">LoadOut Lifting</a>
+    <nav aria-label="Page">
+      <a class="wide" href="#plateau">Plateaus</a>
+      <a class="wide" href="#highlights">Highlights</a>
+      <a class="wide" href="#pro">Free and Pro</a>
+      <a class="pill-sm" href="support.html">Support</a>
+    </nav>
   </div>
-  <footer>LoadOut · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="datenschutz.html" hreflang="de" lang="de">Datenschutzerklärung</a> · <a href="support.html">Support</a> · <a href="support.html#legal-notice">Legal notice</a> · Joel Schaeren, Thunstrasse 20 A, 3110 Münsingen, Switzerland</footer>
+</header>
+
+<main id="top">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <picture>
+      <source srcset="auth/mark-dark.png" media="(prefers-color-scheme: dark)">
+      <img class="icon" src="auth/mark-light.png" alt="" width="72" height="72">
+    </picture>
+    <p class="eyebrow">LoadOut Lifting</p>
+    <h1 id="hero-title">Break plateaus.<br>Load the bar.</h1>
+    <p class="intro">A strength coach for lifters who run their own plan. It keeps your plan yours, and steps in when a lift stops moving.</p>
+    <div class="ctas">
+      <span class="pill">Coming soon to the App Store</span>
+      <small>Free for iPhone, with optional Pro</small>
+    </div>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="phone side left" data-par="-1"><div class="screen"><img src="img/hold.jpg" width="660" height="1434" alt=""></div></div>
+    <div class="phone center" data-par="0"><div class="screen"><img src="img/plateau.jpg" width="660" height="1434" alt=""></div></div>
+    <div class="phone side right" data-par="1"><div class="screen"><img src="img/plates.jpg" width="660" height="1434" alt=""></div></div>
+  </div>
+</section>
+
+<section class="band black" id="plateau" aria-labelledby="plateau-title">
+  <div class="wrap">
+    <div class="centered rise">
+      <p class="kicker">Break your plateau</p>
+      <h2 id="plateau-title">Three times the same. LoadOut sees it first.</h2>
+      <p class="lede">Then it offers one change that fits what you're doing, says why, and checks two weeks later whether it worked.</p>
+    </div>
+    <div class="graph rise" id="graph">
+      <span class="callout off" data-chip><svg viewBox="0 0 24 24" aria-hidden="true" data-chip-icon><path d="M6 10h12M6 14h12"/></svg><span data-chip-text>Same 3 times in a row</span></span>
+      <svg viewBox="0 0 820 340" role="img" aria-label="A bench press line climbs from 70 to 80 kilograms, stays at 80 for three sessions, then climbs again to 85 after going up to 82.5.">
+        <line class="gridl" x1="72" x2="820" y1="60" y2="60"/>
+        <line class="gridl" x1="72" x2="820" y1="180" y2="180"/>
+        <line class="gridl" x1="72" x2="820" y1="300" y2="300"/>
+        <text x="0" y="64">85 kg</text>
+        <text x="0" y="184">77.5 kg</text>
+        <text x="0" y="304">70 kg</text>
+        <path class="line" data-l1 pathLength="1" d="M96 300 L184 260 L272 220 L360 180 L448 140 L536 140 L624 140"/>
+        <path class="line" data-l2 pathLength="1" d="M624 140 L712 100 L800 60"/>
+        <g data-dots></g>
+      </svg>
+      <button class="replay" type="button" data-replay aria-label="Play again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
+    </div>
+    <div class="three rise">
+      <div><h3>Spotted</h3><p>A lift comes out <b>the same three sessions in a row</b>, or slips over three weeks.</p></div>
+      <div><h3>One change</h3><p>A step up, more sets, a rep range, a heavier block of fives, a drop set, a deload, moving it first or an accessory. <b>Each one says why it fits.</b></p></div>
+      <div><h3>Checked</h3><p>Try it for two weeks. LoadOut <b>compares before and after</b>, and you keep it or undo it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band grey" id="highlights" aria-labelledby="hl-title">
+  <div class="wrap">
+    <div class="rise">
+      <h2 id="hl-title">Every set ready <span class="soft">before you are.</span></h2>
+    </div>
+    <div class="tiles">
+
+      <article class="tile t-plates rise" id="t-plates">
+        <h3>Load the bar right. <span class="soft">Plates for your gym, side by side.</span></h3>
+        <div class="readout">
+          <div class="target"><span class="big num" data-target>140</span><span class="unit">kg</span></div>
+          <p class="change num" data-change>60 kg each side</p>
+        </div>
+        <div class="barphoto" data-barphoto role="img" aria-label="The end of a barbell, loaded with the plates for the weight above."></div>
+        <button class="replay dark corner" type="button" data-replay aria-label="Play again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
+      </article>
+
+      <article class="tile t-max rise" id="t-max">
+        <h3>Know your max.</h3>
+        <p class="copy">From four proven formulas, turned into weights you can load.</p>
+        <div class="art">
+          <div class="from num">100 kg × 5 reps</div>
+          <div class="est"><span class="big num" data-est>115.1</span><span class="unit">kg</span></div>
+          <ul class="rows num" data-rows>
+            <li><span>95%</span><b>110 kg</b></li>
+            <li><span>90%</span><b>102.5 kg</b></li>
+            <li><span>85%</span><b>97.5 kg</b></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tile t-hold rise" id="t-hold">
+        <h3>Log a set in one&nbsp;hold. <span class="soft">Try&nbsp;it.</span></h3>
+        <div class="art">
+          <div class="lift">Bench press · top set</div>
+          <button class="disc" type="button" data-disc aria-label="Log set, 80 kilograms for 5 reps. Press and hold.">
+            <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="96"/><circle class="fill" cx="100" cy="100" r="96" pathLength="100"/></svg>
+            <span class="face">
+              <span class="w num">80</span>
+              <span class="r">kg × 5 · Hold</span>
+              <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+          </button>
+          <div class="setline num" data-setline aria-live="polite">Set 1 of 3 · last 80 × 5</div>
+        </div>
+      </article>
+
+      <article class="tile t-auto rise">
+        <h3>Progress on autopilot. <span class="soft">Hit the top of your range on every set, and next time the bar is heavier.</span></h3>
+        <div class="art">
+          <div class="step-up" aria-hidden="true">
+            <div style="height:58%"><span>80</span></div>
+            <div style="height:58%"><span>80</span></div>
+            <div style="height:58%"><span>80</span></div>
+            <div class="next" style="height:78%"><span>82.5</span></div>
+          </div>
+          <div class="step-keys" aria-hidden="true"><span>3 × 12</span><span>3 × 12</span><span>3 × 12</span><span>Next time</span></div>
+        </div>
+      </article>
+
+      <article class="tile t-small rise">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 9.8A13 13 0 0 1 21.2 9.8M6 13A8.5 8.5 0 0 1 18 13M9.2 16.2A4 4 0 0 1 14.8 16.2"/><circle cx="12" cy="19.4" r="1.15" class="dot"/><path class="cut" d="M4.5 3.5l15 17"/><path d="M4.5 3.5l15 17"/></svg>
+        <h3>Works offline.</h3>
+        <p class="copy">Log in a basement gym. It syncs when you're back online.</p>
+      </article>
+      <article class="tile t-small rise">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.75" width="12" height="20.5" rx="3"/><rect x="8.25" y="5" width="7.5" height="3.6" rx="1.8"/></svg>
+        <h3>Rest on the Lock Screen.</h3>
+        <p class="copy">The rest timer runs as a Live Activity, with widgets for your streak and next workout.</p>
+      </article>
+      <article class="tile t-small rise">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6z"/></svg>
+        <h3>Apple Health.</h3>
+        <p class="copy">Finished workouts saved to Health, if you turn it on.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="gym-title">
+  <div class="wrap">
+    <div class="rise">
+      <h2 id="gym-title">Made for the gym floor.</h2>
+    </div>
+    <div class="features rise">
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="6.5" width="2.8" height="11" rx="1.1"/><rect x="2.4" y="8.75" width="2.2" height="6.5" rx="1"/><rect x="15.6" y="6.5" width="2.8" height="11" rx="1.1"/><rect x="19.4" y="8.75" width="2.2" height="6.5" rx="1"/><path d="M8.4 12h7.2M1 12h1.4M21.6 12H23"/></svg>
+        <h3>Every gym, its own plates</h3><p>Plates, bars and equipment per gym, with alternatives for what a gym can't do.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l6-6 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/></svg>
+        <h3>Set against last time</h3><p>Every session compared, exercise by exercise, with the last time you ran that plan.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12" width="4.5" height="8.5" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="16.5" rx="1.2"/><rect x="16" y="8.5" width="4.5" height="12" rx="1.2"/></svg>
+        <h3>See your progress</h3><p>Records, volume, muscle balance, bodyweight and your weekly streak.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="12" r="2.6"/></svg>
+        <h3>kg or lb</h3><p>Real plates for each, light or dark, and a Text Size setting of its own.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.25"/><path d="M12 9v4.5l3 1.75M9.5 2.25h5M12 2.25v3"/></svg>
+        <h3>Supersets to timed sets</h3><p>Warm-ups, drop sets, rep ranges, RPE and timed sets are all handled.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="8.25" height="8.25" rx="2.2"/><rect x="13" y="2.75" width="8.25" height="8.25" rx="2.2"/><rect x="2.75" y="13" width="18.5" height="8.25" rx="2.2"/></svg>
+        <h3>Widgets</h3><p>Your streak and the next workout on the Home Screen.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <h3>Five languages</h3><p>English, German, Spanish, Russian and Simplified Chinese.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <h3>No ads. No tracking.</h3><p>Your training stays yours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band grey" id="pro" aria-labelledby="pro-title">
+  <div class="wrap">
+    <div class="centered rise">
+      <p class="kicker">Free and Pro</p>
+      <h2 id="pro-title">Free to train. <span class="soft">Pro to coach.</span></h2>
+    </div>
+    <div class="compare rise">
+      <div>
+        <h3>Free</h3>
+        <p class="sub">For everyone, for good</p>
+        <ul>
+          <li>Logging every workout</li>
+          <li>Plates for every set</li>
+          <li>Your maxes and working weights</li>
+          <li>Rest timer and widgets</li>
+          <li>Spotting a stalled lift</li>
+        </ul>
+      </div>
+      <div>
+        <h3>LoadOut Pro</h3>
+        <p class="sub">Monthly, every 3 months or yearly</p>
+        <ul>
+          <li>Plateau fixes and their two-week check</li>
+          <li>Automatic weight increases</li>
+          <li>The live comparison with last time</li>
+          <li>Build to a Max</li>
+          <li>Unlimited and repeating plans, RPE</li>
+          <li>More gyms, full history, every exercise guide</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fineprint">LoadOut Pro is an optional auto-renewing subscription, charged to your Apple Account. Manage or cancel it anytime in Settings › Apple Account › Subscriptions.</p>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="wrap rise">
+    <picture>
+      <source srcset="auth/mark-dark.png" media="(prefers-color-scheme: dark)">
+      <img src="auth/mark-light.png" alt="" width="120" height="120">
+    </picture>
+    <h2 id="closing-title">LoadOut Lifting</h2>
+    <p>Coming soon to the App Store.</p>
+    <div class="row">
+      <a class="pill quiet" href="mailto:support@loadoutlifting.ch">Write to us</a>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <nav class="links" aria-label="Legal">
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="datenschutz.html" hreflang="de" lang="de">Datenschutzerklärung</a>
+        <a href="support.html#legal-notice">Legal notice</a>
+      </nav>
+      <p>Copyright © 2026 Joel Schaeren · Thunstrasse 20 A, 3110 Münsingen, Switzerland · support@loadoutlifting.ch</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce = reduceQuery.matches;
+  reduceQuery.addEventListener?.('change', e => { reduce = e.matches; });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+
+  /* ---------- Things settle in as they scroll into view ---------- */
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rise').forEach(n => io.observe(n));
+
+  /* ---------- Local nav gets its hairline once the page moves under it ---------- */
+  const nav = document.getElementById('localnav');
+  const darkBands = [...document.querySelectorAll('.band.black')];
+  /* ---------- Hero: the side phones open out as the page scrolls ---------- */
+  const stage = document.getElementById('stage');
+  const sides = [...stage.querySelectorAll('[data-par]')];
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    nav.classList.toggle('stuck', scrollY > 4);
+    // Over the black band the bar turns dark, as apple.com's does over a dark section.
+    const mid = nav.offsetHeight / 2;
+    nav.classList.toggle('on-dark', darkBands.some(b => { const r = b.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }));
+    if (reduce) return;
+    const r = stage.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .5)));
+    sides.forEach(s => {
+      const d = Number(s.dataset.par);
+      const spread = window.innerWidth < 640 ? 62 : 78;
+      if (d === 0) s.style.transform = `translateX(-50%) translateY(${(-p * 24).toFixed(1)}px)`;
+      else s.style.transform = `translateX(calc(-50% + ${d * spread}% + ${(d * p * 36).toFixed(1)}px)) translateY(${(p * 18).toFixed(1)}px)`;
+    });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- Play a piece once when it comes into view; replay on request ---------- */
+  function whenSeen(node, piece, threshold = .45) {
+    let played = false;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !played) { played = true; piece.play(); }
+    }, { threshold }).observe(node);
+    node.querySelector('[data-replay]')?.addEventListener('click', () => piece.play());
+  }
+
+  /* ---------- The bar: a port of the app's HeroBarbell ----------
+     Every part is the app's studio render, laid out at the bar's real proportions in metres:
+     the bar's axis is y = 0, the middle of the collar x = 0, the sleeve runs to negative x. */
+  const G = { plateRadius: .225, sleeveLength: .415, collarWidth: .03, collarRadius: .04, sleeveRadius: .025,
+              shaftRadius: .014, shaftLength: 1.2, clampWidth: .032, gap: .002 };
+  const PLATES = { // thickness and height ratios and the rim's ink, from PlateStyle.swift
+    25:   { t: .16,  h: 1,   ink: '#fff', file: 25000 }, 20: { t: .138, h: 1, ink: '#fff', file: 20000 },
+    15:   { t: .116, h: 1,   ink: '#1A1A1A', file: 15000 }, 10: { t: .096, h: 1, ink: '#fff', file: 10000 },
+    5:    { t: .08,  h: .62, ink: '#1A1A1A', file: 5000 }, 2.5: { t: .066, h: .52, ink: '#fff', file: 2500 },
+    1.25: { t: .055, h: .44, ink: '#fff', file: 1250 }
+  };
+  const thick = kg => PLATES[kg].t * .45 * .92;
+  const plateRadius = kg => PLATES[kg].h * G.plateRadius;
+  const SPRITE = {
+    sleeve: { name: 'bar-sleeve', minX: -(G.collarWidth / 2 + G.sleeveLength + .006), maxX: 0, half: G.sleeveRadius + .006 },
+    collar: { name: 'bar-collar', minX: -G.collarWidth / 2 - .004, maxX: G.collarWidth / 2 + .004, half: G.collarRadius + .006 },
+    shaft:  { name: 'bar-shaft', minX: 0, maxX: G.shaftLength, half: G.shaftRadius + .004 },
+    clamp:  { name: 'bar-clamp', minX: -G.clampWidth / 2 - .004, maxX: G.clampWidth / 2 + .004, half: .074 }
+  };
+  const plateSprite = kg => { const half = thick(kg) / 2 + .004; return { name: 'bar-plate-' + PLATES[kg].file, minX: -half, maxX: half, half: plateRadius(kg) + .008 }; };
+  const SLIVER = .04;
+
+  // Cubic Bézier easing, as SwiftUI's timingCurve.
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t, dx = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => { let t = x; for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-5 || !d) break; t -= e / d; } return sy(Math.min(1, Math.max(0, t))); };
+  }
+  const LEAVE = { ms: 160, ease: bezier(.42, 0, 1, 1) };
+  const ARRIVE = { ms: 340, ease: bezier(.25, .8, .25, 1) };
+
+  function Barbell(box) {
+    const img = (name, cls) => { const i = new Image(); i.src = 'img/bar/' + name + '.png'; i.alt = ''; i.decoding = 'async'; i.draggable = false; if (cls) i.className = cls; return i; };
+    const pool = document.createElement('div'); pool.className = 'pool';
+    const parts = { shaft: img('bar-shaft'), sleeve: img('bar-sleeve'), collar: img('bar-collar'), clamp: img('bar-clamp') };
+    const contacts = document.createElement('div');
+    const plateLayer = document.createElement('div');
+    box.append(pool, contacts, parts.shaft, parts.sleeve, parts.collar, plateLayer, parts.clamp);
+    let st = { slots: [], fit: 1, clampX: -.1, center: -.12 };
+    let anim = null, shown = null, gen = 0;
+    const els = new Map(); // slot id → { root, img, rim }
+
+    function layout(ordered) {
+      const natural = ordered.reduce((n, kg) => n + thick(kg) + G.gap, 0);
+      const available = G.sleeveLength - G.clampWidth - .02;
+      const fit = natural > available ? available / natural : 1;
+      let x = -G.collarWidth / 2 - G.gap; const count = {}; const slots = [];
+      for (const kg of ordered) {
+        const t = thick(kg) * fit, n = count[kg] || 0; count[kg] = n + 1;
+        slots.push({ id: kg + '#' + n, kg, x: x - t / 2, t, presence: 1 });
+        x -= t + G.gap;
+      }
+      const first = slots[0] ? slots[0].x : -.1, last = slots.length ? slots[slots.length - 1].x : -.1;
+      return { slots, fit, clampX: x - G.clampWidth / 2, center: (first + last) / 2 };
+    }
+
+    function camera() {
+      const W = box.clientWidth, H = box.clientHeight;
+      const scale = H / Math.max(.53, .66 / Math.max(W / Math.max(H, 1), .1));
+      const axis = H / 2 - .012 * scale;
+      return { W, H, scale, axis, x: m => W / 2 + (m - st.center) * scale, floor: axis + G.plateRadius * scale };
+    }
+    function place(el, sp, offset, cam, sx = 1) {
+      const w = (sp.maxX - sp.minX) * cam.scale, h = sp.half * 2 * cam.scale;
+      const cx = cam.x((sp.minX + sp.maxX) / 2 + offset);
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.transform = `translate(${(cx - w / 2).toFixed(2)}px, ${(cam.axis - h / 2).toFixed(2)}px)` + (sx !== 1 ? ` scaleX(${sx.toFixed(4)})` : '');
+    }
+
+    function render() {
+      const cam = camera();
+      if (!cam.W) return;
+      place(parts.shaft, SPRITE.shaft, 0, cam);
+      place(parts.sleeve, SPRITE.sleeve, 0, cam);
+      place(parts.collar, SPRITE.collar, 0, cam);
+      place(parts.clamp, SPRITE.clamp, st.clampX, cam);
+      parts.clamp.style.opacity = st.slots.some(s => s.presence === 1) ? 1 : 0;
+      // Plates
+      const live = new Set(st.slots.map(s => s.id));
+      for (const [id, e] of els) if (!live.has(id)) { e.root.remove(); e.contact.remove(); els.delete(id); }
+      for (const s of st.slots) {
+        let e = els.get(s.id);
+        if (!e) {
+          const root = document.createElement('div'); root.className = 'plate';
+          const pic = img(plateSprite(s.kg).name);
+          const rim = document.createElement('span'); rim.className = 'rim';
+          rim.innerHTML = `${s.kg}<small>KG</small>`; rim.style.color = PLATES[s.kg].ink;
+          root.append(pic, rim);
+          const contact = document.createElement('div'); contact.className = 'contact';
+          plateLayer.append(root); contacts.append(contact);
+          e = { root, rim, contact }; els.set(s.id, e);
+        }
+        const sp = plateSprite(s.kg);
+        const w = (sp.maxX - sp.minX) * cam.scale, h = sp.half * 2 * cam.scale;
+        const cx = cam.x(s.x);
+        e.root.style.width = w + 'px'; e.root.style.height = h + 'px';
+        e.root.style.transform = `translate(${(cx - w / 2).toFixed(2)}px, ${(cam.axis - h / 2).toFixed(2)}px)`;
+        e.root.firstChild.style.transform = `scaleX(${(st.fit * s.presence).toFixed(4)})`;
+        // The weight on the rim, reading up the plate, in proportion to it.
+        const size = s.t * cam.scale * .44;
+        e.rim.style.fontSize = size + 'px';
+        e.rim.lastChild.style.fontSize = (size * .48) + 'px';
+        e.rim.style.width = plateRadius(s.kg) * cam.scale * .92 + 'px';
+        e.rim.style.opacity = s.presence === 1 && size >= 6 ? .9 : 0;
+        // Where a full plate meets the floor: a tight dark line.
+        const full = PLATES[s.kg].h >= 1;
+        const cw = s.t * 1.05 * cam.scale, ch = .006 * cam.scale;
+        e.contact.style.cssText = full ? `width:${cw}px;height:${ch}px;opacity:${s.presence};filter:blur(${.003 * cam.scale}px);transform:translate(${cx - cw / 2}px, ${cam.floor - .001 * cam.scale - ch / 2}px)` : 'display:none';
+      }
+      // A soft pool under the whole stack of full plates.
+      const full = st.slots.filter(s => PLATES[s.kg].h >= 1);
+      if (full.length) {
+        const inner = Math.max(...full.map(s => s.x + s.t / 2)), outer = Math.min(...full.map(s => s.x - s.t / 2));
+        const pw = (inner - outer) * cam.scale + .08 * cam.scale, ph = .03 * cam.scale, cx = cam.x((inner + outer) / 2);
+        pool.style.cssText = `width:${pw}px;height:${ph}px;filter:blur(${.014 * cam.scale}px);transform:translate(${cx - pw / 2}px, ${cam.floor - ph / 2}px)`;
+      } else pool.style.cssText = 'display:none';
+    }
+
+    // Tween the whole state from where it is on screen now to `to`.
+    function tween(to, spec) {
+      return new Promise(done => {
+        const from = JSON.parse(JSON.stringify(st));
+        const byId = new Map(from.slots.map(s => [s.id, s]));
+        const t0 = performance.now();
+        const mine = anim = {};
+        const step = now => {
+          if (anim !== mine) return done(false);
+          const k = Math.min(1, (now - t0) / spec.ms), e = spec.ease(k);
+          const lerp = (a, b) => a + (b - a) * e;
+          st = {
+            fit: lerp(from.fit, to.fit), clampX: lerp(from.clampX, to.clampX), center: lerp(from.center, to.center),
+            slots: to.slots.map(s => { const f = byId.get(s.id) || s; return { ...s, x: lerp(f.x, s.x), t: lerp(f.t, s.t), presence: k === 1 ? s.presence : lerp(f.presence, s.presence) }; })
+          };
+          render();
+          k < 1 ? requestAnimationFrame(step) : done(true);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    async function load(ordered, animated = !reduce) {
+      const key = ordered.join(',');
+      if (key === shown) return;
+      const firstLoad = shown === null; shown = key;
+      const my = ++gen;
+      const target = layout(ordered);
+      if (!animated) { anim = null; st = target; render(); return; }
+      if (firstLoad) st.center = target.center;
+      // First the plates coming off thin away where they stand, while nothing else moves.
+      const keep = new Set(target.slots.map(s => s.id));
+      const leaving = st.slots.filter(s => !keep.has(s.id));
+      if (leaving.length) {
+        const thinned = { ...st, slots: st.slots.map(s => keep.has(s.id) ? s : { ...s, x: s.x + s.t * (1 - SLIVER) / 2, presence: SLIVER }) };
+        await tween(thinned, LEAVE);
+        if (my !== gen) return;
+      }
+      // Then everything moves to its place in one movement, new plates growing from a sliver
+      // in the gap between their neighbours, so nothing passes through anything.
+      const current = new Map(st.slots.filter(s => keep.has(s.id)).map(s => [s.id, s]));
+      const start = target.slots.map((s, i) => {
+        if (current.has(s.id)) return current.get(s.id);
+        const innerS = target.slots.slice(0, i).reverse().find(o => current.has(o.id));
+        const inner = innerS ? current.get(innerS.id).x - current.get(innerS.id).t / 2 : -G.collarWidth / 2;
+        const outerS = target.slots.slice(i + 1).find(o => current.has(o.id));
+        const outer = outerS ? current.get(outerS.id).x + current.get(outerS.id).t / 2 : inner;
+        return { ...s, x: (inner + outer) / 2, presence: SLIVER };
+      });
+      st = { ...st, slots: start }; render();
+      await tween(target, ARRIVE);
+    }
+
+    new ResizeObserver(render).observe(box);
+    return { load, render };
+  }
+
+  /* ---------- The Plates tile: a target typed in, the bar loaded for it ---------- */
+  function platesPiece(card) {
+    const bar = Barbell(card.querySelector('[data-barphoto]'));
+    const num = card.querySelector('[data-target]'), change = card.querySelector('[data-change]');
+    // The 20 kg bar; each step is one side, heaviest against the collar.
+    const steps = [{ total: 100, side: [25, 15] }, { total: 140, side: [25, 25, 10] }, { total: 180, side: [25, 25, 25, 5] }, { total: 140, side: [25, 25, 10] }];
+    let current = [25, 25, 10], token = 0;
+    bar.load(current, false);
+    const count = (from, to, ms, my) => new Promise(done => {
+      if (reduce) { num.textContent = to; return done(); }
+      const t0 = performance.now(), ease = bezier(.25, .8, .25, 1);
+      const tick = now => {
+        if (my !== token) return done();
+        const k = Math.min(1, (now - t0) / ms);
+        num.textContent = Math.round(from + (to - from) * ease(k));
+        k < 1 ? requestAnimationFrame(tick) : done();
+      };
+      requestAnimationFrame(tick);
+    });
+    const changeLine = (from, to) => {
+      let keep = 0; while (keep < from.length && keep < to.length && from[keep] === to[keep]) keep++;
+      const off = from.slice(keep), on = to.slice(keep);
+      if (!off.length) return 'Add ' + on.join(', ');
+      return 'Off ' + off.join(', ') + (on.length ? ' · on ' + on.join(', ') : '');
+    };
+    return {
+      async play() {
+        const my = ++token;
+        current = [20]; bar.load(current, false);
+        num.textContent = '60'; change.textContent = '20 kg each side';
+        await wait(reduce ? 200 : 600);
+        for (const s of steps) {
+          if (my !== token) return;
+          change.textContent = changeLine(current, s.side);
+          count(Number(num.textContent) || 0, s.total, 520, my);
+          bar.load(s.side);
+          current = s.side;
+          await wait(1600);
+        }
+        if (my === token) change.textContent = '60 kg each side';
+      }
+    };
+  }
+
+  /* ---------- Plateau: up, flat three times, spotted, the fix, up again ---------- */
+  function plateauPiece(box) {
+    const l1 = box.querySelector('[data-l1]'), l2 = box.querySelector('[data-l2]');
+    const host = box.querySelector('[data-dots]'), chip = box.querySelector('[data-chip]');
+    const chipText = box.querySelector('[data-chip-text]'), chipIcon = box.querySelector('[data-chip-icon]');
+    const pts = [[96,300],[184,260],[272,220],[360,180],[448,140],[536,140],[624,140],[712,100],[800,60]];
+    const dots = pts.map(([x, y], i) => { const d = el('circle', { class: 'dot', cx: x, cy: y, r: i >= 4 && i <= 6 ? 7 : 5.5 }); host.append(d); return d; });
+    const halos = [4, 5, 6].map(i => { const h = el('circle', { class: 'halo', cx: pts[i][0], cy: pts[i][1], r: 16 }); host.append(h); return h; });
+    let token = 0;
+    const setChip = up => {
+      chipText.textContent = up ? 'Go up to 82.5 kg' : 'Same 3 times in a row';
+      chipIcon.innerHTML = up ? '<path d="M12 19V5M6 11l6-6 6 6"/>' : '<path d="M6 10h12M6 14h12"/>';
+    };
+    const line = (path, on, ms) => {
+      path.style.transition = ms && !reduce ? `stroke-dashoffset ${ms}ms cubic-bezier(.45,0,.3,1)` : 'none';
+      path.style.strokeDashoffset = on ? 0 : 1;
+    };
+    // Resting frame before it plays: the whole story, so no-JS readers and screenshots see it.
+    line(l1, true); line(l2, true); setChip(true); chip.classList.remove('off');
+    return {
+      async play() {
+        const my = ++token;
+        line(l1, false); line(l2, false); dots.forEach(d => d.style.opacity = 0);
+        chip.classList.add('off'); setChip(false);
+        void l1.getBoundingClientRect();
+        await wait(350); if (my !== token) return;
+        line(l1, true, 1500);
+        for (let i = 0; i <= 6; i++) setTimeout(() => { if (my === token) dots[i].style.opacity = 1; }, reduce ? 0 : i * 230);
+        await wait(reduce ? 300 : 1650); if (my !== token) return;
+        chip.classList.remove('off');
+        if (!reduce) halos.forEach((h, i) => h.animate([{ opacity: .9, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.8)' }], { duration: 1000, delay: i * 100, easing: 'ease-out' }));
+        await wait(1700); if (my !== token) return;
+        chip.classList.add('off'); await wait(reduce ? 0 : 280); if (my !== token) return;
+        setChip(true); chip.classList.remove('off');
+        await wait(400); if (my !== token) return;
+        line(l2, true, 900);
+        setTimeout(() => { if (my === token) dots[7].style.opacity = 1; }, reduce ? 0 : 430);
+        setTimeout(() => { if (my === token) dots[8].style.opacity = 1; }, reduce ? 0 : 880);
+      }
+    };
+  }
+
+  /* ---------- 1RM: the estimate counts up, the working weights follow ---------- */
+  function maxPiece(card) {
+    const est = card.querySelector('[data-est]'), rows = [...card.querySelectorAll('[data-rows] li')];
+    let token = 0;
+    return {
+      async play() {
+        const my = ++token;
+        rows.forEach(r => r.classList.add('off')); est.textContent = '100.0';
+        await wait(400); if (my !== token) return;
+        await new Promise(done => {
+          if (reduce) { est.textContent = '115.1'; return done(); }
+          const t0 = performance.now();
+          const tick = now => {
+            if (my !== token) return done();
+            const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 4);
+            est.textContent = (100 + 15.1 * e).toFixed(1);
+            k < 1 ? requestAnimationFrame(tick) : done();
+          };
+          requestAnimationFrame(tick);
+        });
+        for (const r of rows) { await wait(reduce ? 0 : 180); if (my !== token) return; r.classList.remove('off'); }
+      }
+    };
+  }
+
+  /* ---------- The hold disc: press and hold to log, as in the app ---------- */
+  function holdPiece(card) {
+    const disc = card.querySelector('[data-disc]'), line = card.querySelector('[data-setline]');
+    let set = 1, timer = 0, demo = 0, busy = false, touched = false;
+    const label = () => { line.textContent = set > 3 ? 'All 3 sets done. Nice work.' : `Set ${set} of 3 · last 80 × 5`; };
+    const log = () => {
+      busy = true;
+      disc.classList.remove('holding'); disc.classList.add('logged');
+      if (touched) navigator.vibrate?.(12);
+      disc.animate?.([{ transform: 'scale(.94)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.2,.4,1)' });
+      set += 1;
+      setTimeout(() => {
+        label(); disc.classList.remove('logged'); busy = false;
+        if (set > 3) setTimeout(() => { if (set > 3 && !busy) { set = 1; label(); } }, 2200);
+      }, 850);
+    };
+    const press = () => { if (busy) return; if (set > 3) { set = 1; label(); } disc.classList.add('holding'); clearTimeout(timer); timer = setTimeout(log, 600); };
+    const release = () => { clearTimeout(timer); if (!busy) disc.classList.remove('holding'); };
+    disc.addEventListener('pointerdown', e => { touched = true; clearTimeout(demo); disc.setPointerCapture?.(e.pointerId); press(); });
+    disc.addEventListener('pointerup', release);
+    disc.addEventListener('pointercancel', release);
+    disc.addEventListener('lostpointercapture', release);
+    disc.addEventListener('contextmenu', e => e.preventDefault());
+    disc.addEventListener('keydown', e => {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); touched = true; if (!busy) { if (set > 3) { set = 1; label(); } log(); } }
+    });
+    disc.addEventListener('click', e => e.preventDefault());
+    return {
+      // Once, to show what a hold does; never again after a visitor has tried it.
+      play() { if (touched) return; demo = setTimeout(() => { if (!touched && !busy) press(); }, reduce ? 600 : 1100); }
+    };
+  }
+
+  whenSeen(document.getElementById('graph'), plateauPiece(document.getElementById('graph')), .5);
+  whenSeen(document.getElementById('t-plates'), platesPiece(document.getElementById('t-plates')));
+  whenSeen(document.getElementById('t-max'), maxPiece(document.getElementById('t-max')));
+  whenSeen(document.getElementById('t-hold'), holdPiece(document.getElementById('t-hold')), .6);
+})();
+</script>
 </body>
 </html>
