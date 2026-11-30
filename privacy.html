@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoadOut Privacy Policy</title>
 <meta name="description" content="How LoadOut handles your data: what it keeps, where, for how long, who else is involved, and your rights.">
@@ -253,10 +254,6 @@
     </div>
   </div>
 </footer>
-<script>
-  const nav = document.getElementById('localnav');
-  const stick = () => nav.classList.toggle('stuck', scrollY > 4);
-  addEventListener('scroll', stick, { passive: true }); stick();
-</script>
+<script src="doc.js"></script>
 </body>
 </html>

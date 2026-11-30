@@ -3,6 +3,12 @@
 // tap: Open LoadOut hands it to the app, which confirms and signs in; on a computer, Confirm
 // email checks it with Supabase here. A mail filter that opens every link uses nothing up.
 (() => {
+  // Never inside another site's frame: a page there could trick a tap on Confirm.
+  if (window.top !== window.self) {
+    document.body.textContent = "";
+    return;
+  }
+
   const SUPABASE = "https://ygchqkvqcvfcbuytrrvj.supabase.co";
   // The app's publishable key: made to be public, limited by the project's security rules.
   const KEY = "sb_publishable_ghK4HOSdCZReUv5AEXdygg__76pvshX";

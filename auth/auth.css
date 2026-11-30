@@ -29,6 +29,7 @@ main {
 }
 .mark { display: block; width: 88px; height: 88px; margin: 0 auto 20px; }
 .mark img, .mark svg { display: block; width: 100%; height: 100%; }
+.mark .tick { fill: none; stroke: var(--slab); }
 h1 {
   margin: 0 0 10px;
   font: 700 28px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
