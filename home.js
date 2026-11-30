@@ -296,7 +296,9 @@
     };
     const line = (path, on, ms) => {
       path.style.transition = ms && !reduce ? `stroke-dashoffset ${ms}ms cubic-bezier(.45,0,.3,1)` : 'none';
-      path.style.strokeDashoffset = on ? 0 : 1;
+      // Hidden is a little past the path's length, with a gap longer than the path (index.html):
+      // at exactly 1 a zero-length dash sits on the line's end, and its round cap draws a dot.
+      path.style.strokeDashoffset = on ? 0 : 1.02;
     };
     // Resting frame before it plays: the whole story, so no-JS readers and screenshots see it.
     line(l1, true); line(l2, true); setChip(true); chip.classList.remove('off');
