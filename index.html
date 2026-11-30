@@ -82,8 +82,10 @@ a.pill:active { transform: scale(.97); }
 .pill.quiet { background: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
 
 /* Hero */
-.hero { text-align: center; padding: 76px 0 0; overflow: hidden; }
-.stage { overflow: hidden; } /* the shots are cut by the black band below, as a product shot is */
+/* Clipped, not scrollable: `clip` keeps these from becoming scroll containers, so the stage's
+   view timeline below follows the page's own scrolling. */
+.hero { text-align: center; padding: 76px 0 0; overflow: hidden; overflow: clip; }
+.stage { overflow: hidden; overflow: clip; } /* the shots are cut by the black band below, as a product shot is */
 .hero .icon { width: 72px; height: 72px; margin: 0 auto 18px; }
 .hero .eyebrow { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; margin: 0; }
 .hero h1 {
@@ -98,7 +100,7 @@ a.pill:active { transform: scale(.97); }
 .hero .ctas small { font-size: .875rem; color: var(--text3); letter-spacing: -.016em; }
 
 .stage { position: relative; height: clamp(440px, 64vw, 720px); margin-top: 32px; }
-.stage .phone { position: absolute; left: 50%; top: 32px; will-change: transform; }
+.stage .phone { position: absolute; left: 50%; top: 32px; will-change: transform, translate; }
 .stage .center { width: clamp(240px, 30vw, 330px); transform: translateX(-50%); z-index: 2; }
 .stage .side { width: clamp(200px, 25vw, 280px); z-index: 1; top: calc(32px + 8%); }
 .stage .left  { transform: translateX(calc(-50% - 78%)); }
@@ -109,6 +111,20 @@ a.pill:active { transform: scale(.97); }
   .stage .side { width: 200px; }
   .stage .left  { transform: translateX(calc(-50% - 62%)); }
   .stage .right { transform: translateX(calc(-50% + 62%)); }
+}
+
+/* The side phones open out as the page scrolls. The browser ties this to the scroll position
+   itself, so the phones move in the same frame as the page instead of a step behind a script;
+   home.js does it by hand only where scroll timelines are missing. */
+.stage .left   { --dx: -36px; --dy: 18px; }
+.stage .center { --dx: 0px;   --dy: -24px; }
+.stage .right  { --dx: 36px;  --dy: 18px; }
+@keyframes open-out { to { translate: var(--dx) var(--dy); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stage { view-timeline: --stage block; }
+    .stage .phone { animation: open-out linear both; animation-timeline: --stage; animation-range: entry 0% exit 50%; }
+  }
 }
 
 /* Phone: the real screenshots in a titanium-dark frame with the island. Measured in the
@@ -594,6 +610,6 @@ footer p { margin: 0; border: 0; padding: 0; }
   </div>
 </footer>
 
-<script src="home.js"></script>
+<script src="home.js?v=2"></script>
 </body>
 </html>

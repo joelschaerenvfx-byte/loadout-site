@@ -14,32 +14,44 @@
   }, { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rise').forEach(n => io.observe(n));
 
-  /* ---------- Local nav gets its hairline once the page moves under it ---------- */
+  /* ---------- Local nav: a hairline once the page moves under it, dark over a black band ----------
+     ---------- Hero: the side phones open out as the page scrolls ----------
+     Where the browser can tie an animation to the scroll position itself, index.html's open-out
+     does the phones and nothing here runs for them. The script below is for the rest. */
   const nav = document.getElementById('localnav');
   const darkBands = [...document.querySelectorAll('.band.black')];
-  /* ---------- Hero: the side phones open out as the page scrolls ---------- */
   const stage = document.getElementById('stage');
-  const sides = [...stage.querySelectorAll('[data-par]')];
-  let ticking = false;
+  const phones = [...stage.querySelectorAll('[data-par]')];
+  const scripted = !window.CSS?.supports?.('animation-timeline: view()');
+  // Measured when the layout changes, never while scrolling: a scroll frame only reads scrollY,
+  // so it can't force a layout in the middle of a scroll.
+  let navMid = 0, bands = [], stageTop = 0, stageHeight = 0, ticking = false;
+  function measure() {
+    const y = scrollY;
+    navMid = nav.offsetHeight / 2;
+    bands = darkBands.map(b => { const r = b.getBoundingClientRect(); return [r.top + y, r.bottom + y]; });
+    const r = stage.getBoundingClientRect(); stageTop = r.top + y; stageHeight = r.height;
+    onScroll();
+  }
   function onScroll() {
     ticking = false;
-    nav.classList.toggle('stuck', scrollY > 4);
+    const y = scrollY, line = y + navMid;
+    nav.classList.toggle('stuck', y > 4);
     // Over the black band the bar turns dark, as apple.com's does over a dark section.
-    const mid = nav.offsetHeight / 2;
-    nav.classList.toggle('on-dark', darkBands.some(b => { const r = b.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }));
-    if (reduce) return;
-    const r = stage.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height * .5)));
-    sides.forEach(s => {
+    nav.classList.toggle('on-dark', bands.some(([top, bottom]) => top <= line && bottom >= line));
+    if (!scripted || reduce) return;
+    const top = stageTop - y;
+    if (top > innerHeight || top < -stageHeight) return; // off screen: nothing to move
+    const p = Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight + stageHeight * .5)));
+    for (const s of phones) {
       const d = Number(s.dataset.par);
-      const spread = window.innerWidth < 640 ? 62 : 78;
-      if (d === 0) s.style.transform = `translateX(-50%) translateY(${(-p * 24).toFixed(1)}px)`;
-      else s.style.transform = `translateX(calc(-50% + ${d * spread}% + ${(d * p * 36).toFixed(1)}px)) translateY(${(p * 18).toFixed(1)}px)`;
-    });
+      s.style.translate = d === 0 ? `0 ${(-p * 24).toFixed(1)}px` : `${(d * p * 36).toFixed(1)}px ${(p * 18).toFixed(1)}px`;
+    }
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  addEventListener('resize', onScroll);
-  onScroll();
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(document.body);
+  measure();
 
   /* ---------- Play a piece once when it comes into view; replay on request ---------- */
   function whenSeen(node, piece, threshold = .45) {
