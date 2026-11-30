@@ -11,77 +11,28 @@
 <link rel="alternate" hreflang="ru" href="privacy-ru.html">
 <link rel="alternate" hreflang="zh-Hans" href="privacy-zh.html">
 <link rel="alternate" hreflang="x-default" href="privacy.html">
-<style>
-  :root {
-    --ink: #F3F1EC; --slab: #FFFFFF; --line: #DEDAD2;
-    --chalk: #1A1A18; --dust: #6E6C65; --signal: #B83A0B; --on-signal: #FFFFFF;
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #0E0E0D; --slab: #1A1A18; --line: #2E2E2B; --chalk: #F2F0EA; --dust: #8C8A83; --signal: #FF5A1F; --on-signal: #0E0E0D; }
-  }
-  * { box-sizing: border-box; }
-  html { scroll-padding-top: 16px; }
-  body {
-    margin: 0; background: var(--ink); color: var(--chalk);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-    -webkit-text-size-adjust: 100%;
-  }
-  main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
-  .eyebrow {
-    font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--signal);
-  }
-  h1 {
-    font: 900 40px/1.05 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-    letter-spacing: -.01em; text-transform: uppercase; margin: 12px 0 8px;
-  }
-  .meta { color: var(--dust); font-size: 15px; margin: 0 0 6px; }
-  .langs { color: var(--dust); font-size: 15px; margin: 0 0 32px; }
-  .langs a { color: var(--dust); }
-  .langs [aria-current] { color: var(--chalk); font-weight: 600; }
-  .nowrap { white-space: nowrap; }
-  h2 {
-    font: 500 13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
-    letter-spacing: .08em; text-transform: uppercase; color: var(--dust);
-    margin: 40px 0 12px;
-  }
-  .card { background: var(--slab); border-radius: 22px; padding: 20px 22px; }
-  .card > :first-child { margin-top: 0; }
-  .card > :last-child { margin-bottom: 0; }
-  ul { padding-left: 1.2em; }
-  li { margin: 6px 0; }
-  strong { font-weight: 600; }
-  a { color: var(--signal); overflow-wrap: anywhere; }
-  .summary li::marker { color: var(--signal); }
-  .basis { color: var(--dust); font-size: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
-  .notice { border-left: 3px solid var(--signal); padding: 2px 0 2px 14px; }
-  .toc ol { margin: 0; padding-left: 1.6em; columns: 2; column-gap: 28px; font-size: 15px; }
-  .toc li { margin: 4px 0; break-inside: avoid; }
-  .toc a { color: var(--chalk); text-decoration: none; }
-  .toc a:hover { color: var(--signal); text-decoration: underline; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; padding: 10px 0; border-top: 1px solid var(--line); }
-  th { color: var(--dust); font-weight: 500; width: 36%; padding-right: 14px; }
-  tr:first-child th, tr:first-child td { border-top: 0; }
-  table + p { margin-top: 14px; }
-  .contact-block { font-style: normal; line-height: 1.5; }
-  footer { margin-top: 48px; color: var(--dust); font-size: 14px; }
-  @media (max-width: 480px) {
-    h1 { font-size: 32px; }
-    .toc ol { columns: 1; }
-    th, td { display: block; width: auto; padding: 0; }
-    th { padding-top: 10px; padding-right: 0; }
-    td { padding-bottom: 10px; border-top: 0; }
-  }
-</style>
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="auth/mark-light.png">
+<link rel="apple-touch-icon" href="auth/mark-light.png">
+<link rel="stylesheet" href="doc.css">
 </head>
 <body>
-<main>
-  <div class="eyebrow">LoadOut</div>
-  <h1>Политика конфиденци&shy;альности</h1>
-  <p class="meta">Действует с 29&nbsp;ноября 2026&nbsp;г. · <span class="nowrap">Версия 2026-11-29</span></p>
-  <nav class="langs" aria-label="Языки"><a href="privacy.html" hreflang="en" lang="en">English</a> · <a href="datenschutz.html" hreflang="de" lang="de">Deutsch</a> · <a href="privacy-es.html" hreflang="es" lang="es">Español</a> · <span aria-current="page">Русский</span> · <a href="privacy-zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></nav>
+<header class="localnav" id="localnav">
+  <div class="wrap">
+    <a class="name" href="./">LoadOut Lifting</a>
+    <nav aria-label="Сайт">
+      <a class="pill-sm" href="support.html" hreflang="en">Поддержка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc" id="top">
+  <header class="doc-head">
+    <h1>Политика конфиденци&shy;альности</h1>
+    <p class="meta">Действует с 29&nbsp;ноября 2026&nbsp;г. · <span class="nowrap">Версия 2026-11-29</span></p>
+    <nav class="langs" aria-label="Языки"><a href="privacy.html" hreflang="en" lang="en">English</a><a href="datenschutz.html" hreflang="de" lang="de">Deutsch</a><a href="privacy-es.html" hreflang="es" lang="es">Español</a><span aria-current="page">Русский</span><a href="privacy-zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></nav>
+  </header>
 
   <section class="card summary" aria-label="Коротко">
     <p><strong>Коротко</strong></p>
@@ -94,7 +45,7 @@
     </ul>
   </section>
 
-  <nav class="card toc" aria-label="Содержание" style="margin-top:16px">
+  <nav class="card toc" aria-label="Содержание">
     <ol>
       <li><a href="#controller">Кто отвечает</a></li>
       <li><a href="#training">Твои тренировки</a></li>
@@ -284,7 +235,23 @@
     <p>Если эта политика изменится, мы обновим её здесь, указав новую дату и версию. Если изменение касается того, как используются твои данные, приложение сообщит об этом и попросит прочитать её, прежде чем продолжить.</p>
   </div>
 
-  <footer>LoadOut · <a href="terms.html" hreflang="en">Условия использования</a> (на английском) · <a href="support.html" hreflang="en">Поддержка</a> · Joel Schaeren, Швейцария</footer>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <nav class="links" aria-label="Правовая информация">
+        <a href="support.html" hreflang="en">Поддержка</a>
+        <a href="terms.html" hreflang="en">Условия использования (на английском)</a>
+      </nav>
+      <p>Copyright © 2026 Joel Schaeren, Швейцария</p>
+    </div>
+  </div>
+</footer>
+<script>
+  const nav = document.getElementById('localnav');
+  const stick = () => nav.classList.toggle('stuck', scrollY > 4);
+  addEventListener('scroll', stick, { passive: true }); stick();
+</script>
 </body>
 </html>

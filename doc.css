@@ -1,0 +1,178 @@
+/* The reading pages (Support, Terms, the privacy policies) in the homepage's apple.com manner:
+   the same translucent local nav and grey footer, white page, one 692 px reading column,
+   SF Display headings at weight 600, Apple's link blue in running text, grey tiles only for
+   the summary and the contact box. */
+:root {
+  --page: #FFFFFF; --tile: #F5F5F7;
+  --text: #1D1D1F; --text2: #6E6E73; --text3: #86868B;
+  --line: #D2D2D7; --link: #0066CC;
+  --signal: #1D1D1F; --on-signal: #FFFFFF;
+  --nav: rgba(255, 255, 255, .72); --nav-line: rgba(0, 0, 0, .12);
+  --gutter: max(22px, env(safe-area-inset-left));
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #000000; --tile: #1C1C1E;
+    --text: #F5F5F7; --text2: #A1A1A6; --text3: #86868B;
+    --line: #424245; --link: #2997FF;
+    --signal: #F5F5F7; --on-signal: #000000;
+    --nav: rgba(22, 22, 23, .72); --nav-line: rgba(255, 255, 255, .1);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+body {
+  margin: 0; background: var(--page); color: var(--text);
+  font: 400 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  letter-spacing: -.022em; -webkit-font-smoothing: antialiased; hyphens: manual;
+}
+body:lang(zh-Hans) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; letter-spacing: 0; }
+.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 var(--gutter); }
+a { color: var(--link); text-decoration: none; overflow-wrap: anywhere; }
+a:hover { text-decoration: underline; }
+strong { font-weight: 600; }
+.nowrap { white-space: nowrap; }
+
+/* Local nav: the homepage's, translucent, the page scrolls under it. */
+.localnav {
+  position: sticky; top: 0; z-index: 50; background: var(--nav); color: var(--text);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+}
+.localnav.stuck { border-bottom-color: var(--nav-line); }
+.localnav .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.localnav a { color: inherit; text-decoration: none; }
+.localnav .name { font: 600 1.3125rem/1 var(--display); letter-spacing: .011em; }
+.localnav nav { display: flex; align-items: center; gap: 24px; font-size: .75rem; letter-spacing: -.01em; }
+.localnav nav a { opacity: .8; }
+.localnav nav a:hover, .localnav nav a[aria-current] { opacity: 1; }
+.localnav nav a[aria-current]:not(.pill-sm) { font-weight: 600; }
+.pill-sm {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 980px;
+  background: var(--signal); color: var(--on-signal) !important; opacity: 1 !important;
+  font-size: .75rem; font-weight: 400;
+}
+@media (max-width: 640px) { .localnav nav .wide { display: none; } .localnav .name { font-size: 1.1875rem; } }
+
+/* The reading column */
+.doc { width: 100%; max-width: calc(692px + 2 * var(--gutter)); margin: 0 auto; padding: 72px var(--gutter) 120px; }
+.doc-head { margin-bottom: 48px; }
+.doc-head.center { text-align: center; }
+h1 {
+  font: 600 clamp(2.5rem, 6vw, 3.5rem)/1.07 var(--display);
+  letter-spacing: -.005em; margin: 0; overflow-wrap: break-word;
+}
+h1:lang(zh-Hans) { letter-spacing: .02em; }
+.meta { margin: 16px 0 0; color: var(--text2); font-size: 1rem; letter-spacing: -.01em; }
+.lead {
+  margin: 18px auto 0; max-width: 34ch; color: var(--text2);
+  font-size: clamp(1.1875rem, 2.2vw, 1.5rem); line-height: 1.33; letter-spacing: .009em; font-weight: 500;
+}
+.langs { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 20px 0 0; font-size: .875rem; letter-spacing: -.016em; }
+.langs a { color: var(--text2); }
+.langs [aria-current] { color: var(--text); font-weight: 600; }
+
+h2 {
+  font: 600 1.75rem/1.14 var(--display); letter-spacing: .007em;
+  margin: 64px 0 18px; overflow-wrap: break-word;
+}
+.card > :first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+p { margin: 0 0 1em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: 8px 0; }
+li::marker { color: var(--text3); }
+address { font-style: normal; margin: 0 0 1em; }
+
+/* The short version: the one grey tile at the top of a policy. */
+.summary { background: var(--tile); border-radius: 18px; padding: 30px 32px; }
+.summary > p:first-child { font: 600 1.3125rem/1.19 var(--display); letter-spacing: .011em; margin-bottom: 14px; }
+.summary > p:first-child strong { font-weight: inherit; }
+.summary li { margin: 10px 0; }
+
+/* Contents between two hairlines, in two columns. */
+.toc { margin-top: 40px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; }
+.toc ol { margin: 0; padding-left: 1.7em; columns: 2; column-gap: 40px; font-size: 1rem; }
+.toc li { margin: 0 0 8px; break-inside: avoid; }
+.toc li::marker { color: var(--text3); font-variant-numeric: tabular-nums; }
+.toc a { color: var(--text); }
+.toc a:hover { color: var(--link); text-decoration: none; }
+
+.basis { color: var(--text2); font-size: .875rem; line-height: 1.43; letter-spacing: -.016em; margin-top: 20px; }
+.notice { background: var(--tile); border-radius: 14px; padding: 18px 22px; }
+
+/* Tables as spec sheets: label on the left, hairlines between rows. */
+table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 1rem; letter-spacing: -.01em; }
+th, td { text-align: left; vertical-align: top; padding: 14px 0; border-top: 1px solid var(--line); }
+tr:last-child th, tr:last-child td { border-bottom: 1px solid var(--line); }
+th { font-weight: 600; width: 34%; padding-right: 20px; }
+td { color: var(--text); }
+
+/* Support: questions that open in place, the way Apple's help pages do. */
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary {
+  position: relative; display: block; cursor: pointer; list-style: none;
+  padding: 20px 40px 20px 0; font: 600 1.1875rem/1.26 var(--display); letter-spacing: .012em;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: ""; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -7px;
+  border-right: 1.8px solid var(--text2); border-bottom: 1.8px solid var(--text2);
+  transform: rotate(45deg); transition: transform .3s cubic-bezier(.25, .8, .25, 1), margin .3s;
+}
+.faq details[open] summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.faq summary:hover { color: var(--text); }
+.faq summary:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 4px; }
+.faq details p { margin: -4px 0 22px; padding-right: 40px; color: var(--text); }
+.contact { background: var(--tile); border-radius: 18px; padding: 40px 32px; text-align: center; }
+.contact p { max-width: 40ch; margin: 0 auto 22px; color: var(--text2); }
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 11px 22px; border-radius: 980px;
+  background: var(--signal); color: var(--on-signal); font-size: 1.0625rem; letter-spacing: -.022em;
+  transition: transform .1s ease-out;
+}
+.button:hover { text-decoration: none; }
+.button:active { transform: scale(.97); }
+
+/* Footer: the homepage's. */
+footer { background: var(--tile); color: var(--text3); font-size: .75rem; line-height: 1.33; letter-spacing: -.01em; padding: 20px 0 32px; }
+footer .wrap > * { border-top: 1px solid var(--line); padding-top: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0 0 8px; }
+footer .links a { color: var(--text2); padding: 0 10px; border-left: 1px solid var(--line); }
+footer .links a:first-child { padding-left: 0; border-left: 0; }
+footer p { margin: 0; }
+
+@media (max-width: 640px) {
+  .doc { padding-top: 48px; padding-bottom: 96px; }
+  .doc-head { margin-bottom: 36px; }
+  h2 { font-size: 1.5rem; margin-top: 52px; }
+  .summary { padding: 24px 22px; border-radius: 16px; }
+  .contact { padding: 32px 22px; }
+  .toc ol { columns: 1; }
+  th, td { display: block; width: auto; padding: 0; border: 0; }
+  th { padding-top: 14px; border-top: 1px solid var(--line); }
+  td { padding: 4px 0 14px; }
+  tr:last-child td { border-bottom: 1px solid var(--line); }
+  tr:last-child th { border-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq summary::after, .button, .localnav { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .localnav { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --text2: var(--text); --line: var(--text3); }
+  .localnav { background: var(--page); border-bottom-color: var(--text3); }
+}
+@media print {
+  .localnav, footer { display: none; }
+  .doc { padding: 0; max-width: none; }
+  .summary, .notice, .contact { background: none; border: 1px solid #999; }
+  a { color: inherit; }
+}
