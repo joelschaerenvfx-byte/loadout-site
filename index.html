@@ -192,6 +192,10 @@ h2 .soft { color: var(--text3); }
 .three h3 { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; margin: 0 0 8px; }
 .three p { margin: 0; color: #A1A1A6; }
 .three b { color: #F5F5F7; font-weight: 600; }
+/* The way into the Plateau Checker, from the band that explains what it does. */
+.tryit { text-align: center; margin-top: 96px; }
+.tryit p { color: #A1A1A6; font-size: clamp(1.1875rem, 2vw, 1.3125rem); line-height: 1.38; letter-spacing: .011em; max-width: 34ch; margin: 0 auto 26px; }
+.band.black .pill { background: #F5F5F7; color: #1D1D1F; }
 
 /* Tiles: white on light grey, the way apple.com sets its highlights. */
 .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 64px; }
@@ -364,6 +368,7 @@ footer p { margin: 0; border: 0; padding: 0; }
       <a class="wide" href="#plateau">Plateaus</a>
       <a class="wide" href="#highlights">Highlights</a>
       <a class="wide" href="#pro">Free and Pro</a>
+      <a class="wide" href="plateau-checker.html">Plateau Checker</a>
       <a class="pill-sm" href="support.html">Support</a>
     </nav>
   </div>
@@ -418,6 +423,10 @@ footer p { margin: 0; border: 0; padding: 0; }
       <div><h3>Spotted</h3><p>A lift comes out <b>the same three sessions in a row</b>, or slips over three weeks.</p></div>
       <div><h3>One change</h3><p>A step up, more sets, a rep range, a heavier block of fives, a drop set, a deload, moving it first or an accessory. <b>Each one says why it fits.</b></p></div>
       <div><h3>Checked</h3><p>Try it for two weeks. LoadOut <b>compares before and after</b>, and you keep it or undo it.</p></div>
+    </div>
+    <div class="tryit rise">
+      <p>Already logging somewhere else? See which of your lifts are stuck, right now.</p>
+      <a class="pill" href="plateau-checker.html">Check your training log</a>
     </div>
   </div>
 </section>
@@ -599,6 +608,7 @@ footer p { margin: 0; border: 0; padding: 0; }
   <div class="wrap">
     <div>
       <nav class="links" aria-label="Legal">
+        <a href="plateau-checker.html">Plateau Checker</a>
         <a href="support.html">Support</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>

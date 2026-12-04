@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- No connect-src: this page can't send anything anywhere. The file is read in the browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateau Checker – find the lifts that stopped moving | LoadOut Lifting</title>
+<meta name="description" content="Drop in the CSV your workout app exports and see which lifts are stuck or sliding, with one change to try for each. Free, read in your browser, nothing uploaded.">
+<link rel="canonical" href="https://loadoutlifting.ch/plateau-checker.html">
+<meta property="og:title" content="Plateau Checker">
+<meta property="og:description" content="Find the lifts that stopped moving, and one change to try for each. Free, and your training log never leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://loadoutlifting.ch/plateau-checker.html">
+<meta property="og:image" content="https://loadoutlifting.ch/img/plateau.jpg">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="auth/mark-light.png">
+<link rel="apple-touch-icon" href="auth/mark-light.png">
+<link rel="stylesheet" href="doc.css">
+<link rel="stylesheet" href="plateau-checker.css?v=1">
+</head>
+<body>
+<header class="localnav" id="localnav">
+  <div class="wrap">
+    <a class="name" href="./">LoadOut Lifting</a>
+    <nav aria-label="Site">
+      <a class="wide" href="plateau-checker.html" aria-current="page">Plateau Checker</a>
+      <a class="wide" href="privacy.html">Privacy</a>
+      <a class="pill-sm" href="support.html">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc checker" id="top">
+  <header class="doc-head center">
+    <h1>Plateau Checker</h1>
+    <p class="lead">Find the lifts that stopped moving, and one change to try for each.</p>
+  </header>
+
+  <section id="start" aria-label="Your training log">
+    <div class="drop" id="drop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.75H7.5A2.25 2.25 0 0 0 5.25 5v14a2.25 2.25 0 0 0 2.25 2.25h9A2.25 2.25 0 0 0 18.75 19V7.5z"/><path d="M14 2.75V7.5h4.75"/><path d="M12 17v-6M9.4 13.4L12 10.8l2.6 2.6"/></svg>
+      <p class="drop-title">Check your training log</p>
+      <p class="drop-sub">Choose the CSV file your workout app exports, or drop it here. It's read on this device and never uploaded.</p>
+      <div class="drop-actions">
+        <button class="button" type="button" id="choose">Choose File</button>
+        <button class="textlink" type="button" id="sample">Try it with a sample log</button>
+      </div>
+      <input type="file" id="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <noscript><p class="error">The checker needs JavaScript to read your file. Nothing is sent anywhere.</p></noscript>
+  </section>
+
+  <section id="result" aria-label="Result" tabindex="-1" hidden></section>
+
+  <section id="about">
+    <h2>What it looks for</h2>
+    <div class="steps">
+      <div><h3>Stuck</h3><p>A lift that came out the same three sessions in a row: every working set, its weight and its reps.</p></div>
+      <div><h3>Going down</h3><p>A lift whose best set slipped by 2% or more over the last three weeks, never once going up.</p></div>
+      <div><h3>One change</h3><p>A step up, more sets, a rep range, a heavier block, a drop set or a lighter week. Whichever fits what you're doing.</p></div>
+    </div>
+
+    <h2>Questions</h2>
+    <div class="card faq">
+      <details id="export">
+        <summary>How do I get my training log?</summary>
+        <p>In the app you log your workouts with, look for <strong>Export</strong> in its settings and export your workouts as a CSV file. Save it to Files or your computer, then choose it here.</p>
+      </details>
+      <details id="files">
+        <summary>Which files work?</summary>
+        <p>CSV files with one row per set, which is how most workout logs export. The checker finds the columns by their headings: it needs a date and an exercise name, and reads the workout name, weight, reps, time and distance when they're there. Commas or semicolons both work.</p>
+      </details>
+      <details id="privacy">
+        <summary>What happens to my file?</summary>
+        <p>Your browser reads it, on this device. It isn't uploaded, stored or sent anywhere, and this page has no analytics or cookies. Close the tab and it's gone.</p>
+      </details>
+      <details id="missing">
+        <summary>Why isn't one of my lifts listed?</summary>
+        <p>A lift is only judged once it has three sessions of the same workout. Sessions are compared like with like, by workout name: a bench press in “Push A” isn't measured against one in “Upper Body”. If your workouts have a different name each time, there's nothing to compare yet.</p>
+      </details>
+      <details id="advice">
+        <summary>Should I do what it suggests?</summary>
+        <p>Treat it as a starting point. Pick one change per stuck lift, run it for two weeks, then compare your numbers with before. If it didn't help, go back and try the next one. The checker only sees your log: not your sleep, an injury, or a week you chose to take lighter.</p>
+      </details>
+    </div>
+
+    <div class="contact app">
+      <p class="app-title">LoadOut Lifting does this while you train.</p>
+      <p>It spots a stalled lift, suggests the change that fits, and checks two weeks later whether it worked. Plates, maxes and a workout log for barbell lifters.</p>
+      <!-- At launch: make this a link to the App Store, as on the homepage. -->
+      <span class="button">Coming soon to the App Store</span>
+      <p class="app-more"><a href="./">See the app</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <nav class="links" aria-label="Legal">
+        <a href="./">LoadOut Lifting</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="datenschutz.html" hreflang="de" lang="de">Datenschutzerklärung</a>
+        <a href="support.html#legal-notice">Legal notice</a>
+      </nav>
+      <p>Copyright © 2026 Joel Schaeren · support@loadoutlifting.ch</p>
+    </div>
+  </div>
+</footer>
+
+<script src="doc.js"></script>
+<script src="plateau.js?v=1"></script>
+<script src="plateau-sample.js?v=1"></script>
+<script src="plateau-checker.js?v=1"></script>
+</body>
+</html>
