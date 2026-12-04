@@ -68,7 +68,11 @@ img { display: block; max-width: 100%; }
   background: var(--signal); color: var(--on-signal) !important; opacity: 1 !important;
   font-size: .75rem; font-weight: 400;
 }
-@media (max-width: 640px) { .localnav nav .wide { display: none; } .localnav .name { font-size: 1.1875rem; } }
+/* On a phone the page's own sections leave the bar; the Plateau Checker stays, as the one
+   other place to go. Only the narrowest screens have no room for it beside the name. */
+@media (max-width: 640px) { .localnav nav .wide { display: none; } .localnav nav { gap: 14px; } .localnav .name { font-size: 1.1875rem; } }
+@media (max-width: 374px) { .localnav .name { font-size: 1.0625rem; } }
+@media (max-width: 355px) { .localnav nav .tool { display: none; } }
 
 /* Buttons */
 .pill {
@@ -368,7 +372,7 @@ footer p { margin: 0; border: 0; padding: 0; }
       <a class="wide" href="#plateau">Plateaus</a>
       <a class="wide" href="#highlights">Highlights</a>
       <a class="wide" href="#pro">Free and Pro</a>
-      <a class="wide" href="plateau-checker.html">Plateau Checker</a>
+      <a class="tool" href="plateau-checker.html">Plateau Checker</a>
       <a class="pill-sm" href="support.html">Support</a>
     </nav>
   </div>
