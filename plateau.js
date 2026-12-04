@@ -127,8 +127,14 @@
     reps: ['reps', 'repetitions'],
     seconds: ['seconds', 'duration_seconds', 'duration (s)', 'time (s)'],
     distance: ['distance', 'distance_km', 'distance (km)', 'distance (m)', 'distance_meters', 'distance_m', 'distance (mi)', 'distance_miles'],
-    distanceUnit: ['distance unit', 'distance_unit']
+    distanceUnit: ['distance unit', 'distance_unit'],
+    part: ['part']
   };
+
+  // LoadOut's own export says where in the workout a row was. A scored WOD, cardio or race
+  // part is a score, not a set, and a warm-up or cool-down isn't a lift the plan is for: the
+  // app judges neither (`WorkoutCSVExport.Part`, `Plateau.stalls`).
+  var UNJUDGED_PARTS = ['wod', 'cardio', 'hybrid race', 'warm-up', 'cool-down'];
 
   function unitIn(text) {
     var s = String(text || '').toLowerCase();
@@ -177,7 +183,8 @@
       var dateText = field('date'), exercise = field('exercise'), when = date(dateText);
       var order = field('setOrder'), type = field('setType').toLowerCase().replace(/[^a-z]/g, '');
       // Some exports list each rest timer as a row of its own.
-      if (!exercise || when === null || /rest/i.test(order)) { skipped++; return; }
+      if (!exercise || when === null || /rest/i.test(order)
+        || UNJUDGED_PARTS.indexOf(field('part').toLowerCase()) >= 0) { skipped++; return; }
       if (unit === null) unit = unitIn(field('weightUnit'));
 
       var positive = function (value) { return value !== null && value > 0 ? value : null; };
