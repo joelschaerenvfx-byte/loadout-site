@@ -33,7 +33,7 @@
 <main class="doc" id="top">
   <header class="doc-head">
     <h1>Privacy Policy</h1>
-    <p class="meta">Effective 2&nbsp;December&nbsp;2026 · <span class="nowrap">Version 2026-12-02</span></p>
+    <p class="meta">Effective 5&nbsp;December&nbsp;2026 · <span class="nowrap">Version 2026-12-05</span></p>
     <nav class="langs" aria-label="Languages"><span aria-current="page">English</span><a href="datenschutz.html" hreflang="de" lang="de">Deutsch</a><a href="privacy-es.html" hreflang="es" lang="es">Español</a><a href="privacy-ru.html" hreflang="ru" lang="ru">Русский</a><a href="privacy-zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></nav>
   </header>
 
@@ -142,11 +142,13 @@
       <li><strong>Import.</strong> The export file you choose from another app is read on your iPhone and isn't uploaded. The workouts and exercises found in it become part of your training (<a href="#training">section 2</a>).</li>
       <li id="screenshots"><strong>Week from Screenshots</strong> (a beta, part of LoadOut Pro). You choose screenshots of your training program in Apple's photo picker, which gives LoadOut only the pictures you pick, not your photo library. LoadOut reads their text on your iPhone with Apple's text recognition and the on-device model of Apple Intelligence; nothing is sent to us, to Apple or to anyone else for this. The pictures and the text read from them are kept only in the iPhone's memory while you look over the week, and are gone when you close the screen. The days you add become plans in your training (<a href="#training">section 2</a>), and what LoadOut couldn't turn into exercises is kept as their notes. If the screenshots show other people's names or details, LoadOut handles them the same way, and they end up in a plan only if they're part of the program's text; you can edit or delete them there.</li>
       <li><strong>Export.</strong> Export My Data creates a file on your iPhone. Where you save or send it is up to you.</li>
+      <li id="picture"><strong>Your picture.</strong> The picture you choose for your profile, in the setup or in your profile, stays on this iPhone: it isn't copied to your account or sent to anyone. You choose a photo in Apple's photo picker, which gives LoadOut only that photo; to frame it, your iPhone finds the face with Apple's on-device face detection, which finds a face but not whose it is. You can also use your initials, an emoji, a Memoji or Genmoji sticker, or a picture you make with Apple's Image Playground, which makes it on your iPhone. The picture is removed when you choose another, delete your data or your account, or another account signs in on this iPhone.</li>
+      <li><strong>Share cards.</strong> The cards for a broken plateau, your top set, your streak or your week are drawn on your iPhone and show only what's on them, not your name or picture. Nothing is shared until you choose where it goes. If you tap Save Image, iOS asks once whether LoadOut may add pictures to your photo library; that permission lets it add pictures, not see any.</li>
       <li><strong>Siri and Shortcuts</strong> can open LoadOut's tools; Apple handles what you say to Siri under its own policy.</li>
       <li><strong>Apple Health.</strong> If you turn on Settings → Apple Health, the workouts you finish are saved to the Health app on your iPhone: their kind, when they started and ended, and for WODs and cardio, the estimated calories and distance. LoadOut only writes to Health and never reads from it, so nothing comes back from Health into the app or your account. Apple keeps your Health data under its own policy. You can turn this off in LoadOut or in the Health app at any time; what's already in Health stays there until you delete it in the Health app.</li>
       <li><strong>Backups.</strong> If you back up your iPhone to iCloud or a computer, the backup includes LoadOut's data on it.</li>
     </ul>
-    <p>LoadOut doesn't ask for access to your location, contacts, photo library, camera or microphone (for Week from Screenshots, Apple's photo picker hands it only the screenshots you pick), doesn't read anything from the Health app, has no advertising identifier, and doesn't read other apps' data.</p>
+    <p>LoadOut doesn't ask for access to your location, contacts, camera or microphone, and never sees your photo library: Apple's photo picker hands it only the pictures you pick, for Week from Screenshots or your picture, and the one photo permission it can ask for, when you save a share card, lets it add a picture but not see any. LoadOut doesn't read anything from the Health app, has no advertising identifier, and doesn't read other apps' data.</p>
   </div>
 
   <h2 id="contact">7. When you contact us</h2>
@@ -160,6 +162,7 @@
   <div class="card">
     <p>This website is hosted by GitHub Pages. When you open a page, GitHub receives your IP address and the usual technical details of the request and keeps them in its server logs for security. The website sets no cookies, has no analytics, ads or embedded content, and loads no fonts or scripts from other sites.</p>
     <p>One page does more: the one the email confirming your address opens. If you confirm your address on that page instead of in the app, it sends the email's one-time code to the account service (Supabase, <a href="#subprocessors">section 9</a>), which receives your IP address with it.</p>
+    <p id="plateau-checker">The Plateau Checker page reads the workout file you choose in your browser. The file and what's found in it stay on your device: the page sends nothing anywhere and keeps nothing once you close it.</p>
     <p class="basis">Legal basis: our legitimate interest in a secure, working website (Art. 6(1)(f)).</p>
   </div>
 
@@ -194,7 +197,7 @@
     <ul>
       <li><strong>No tracking or analytics.</strong> LoadOut contains no advertising, analytics or tracking tools and doesn't track you across apps or websites. Neither the app nor this website sets cookies or similar trackers, so there's nothing to consent to.</li>
       <li><strong>No marketing emails.</strong> We only send emails your account needs, such as confirming your address, resetting your password or telling you your password changed. If we ever want to send news or offers, we'll ask for your separate consent first, and every such email will have an unsubscribe link.</li>
-      <li><strong>AI only on your iPhone.</strong> The only AI in LoadOut is Week from Screenshots (<a href="#on-device">section 6</a>), a beta that uses the on-device model of Apple Intelligence to read the screenshots you pick. It runs on your iPhone, and no AI service on the internet receives your data. We don't use your data to train AI models and don't give it to anyone for that purpose.</li>
+      <li><strong>AI only on your iPhone.</strong> LoadOut uses Apple Intelligence in two places, both on your iPhone: Week from Screenshots (<a href="#on-device">section 6</a>), a beta that uses its on-device model to read the screenshots you pick, and Apple's Image Playground, if you make your picture with it (<a href="#picture">section 6</a>). No AI service on the internet receives your data. We don't use your data to train AI models and don't give it to anyone for that purpose.</li>
       <li><strong>No automated decisions or profiling.</strong> Nothing in LoadOut decides anything about you with legal or similarly significant effects (GDPR Art. 22, FADP Art. 21). Its suggestions are proposals: you decide what you lift. What Week from Screenshots reads is a draft that you check and correct before it's saved.</li>
     </ul>
   </div>
