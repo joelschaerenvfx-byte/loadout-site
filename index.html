@@ -302,7 +302,11 @@ h2 .soft { color: var(--text3); }
 .features h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em; margin: 0 0 4px; }
 .features p { margin: 0; color: var(--text2); font-size: 1rem; }
 
-/* Free and Pro: two columns of type, no boxes. */
+/* Pricing: three plans, then what every plan includes, in two columns of type, no boxes. */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin: 64px auto 0; max-width: 820px; text-align: center; }
+.plans h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em; margin: 0 0 10px; color: var(--text2); }
+.plans .price { font: 600 2.5rem/1.05 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.01em; margin: 0; }
+.plans .per { color: var(--text2); margin: 6px 0 0; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; margin: 64px auto 0; max-width: 820px; text-align: center; }
 .compare h3 { font: 600 2rem/1.12 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .004em; margin: 0; }
 .compare .sub { color: var(--text2); margin: 6px 0 24px; }
@@ -345,6 +349,7 @@ footer p { margin: 0; border: 0; padding: 0; }
   .barphoto { height: 220px; margin: 8px -28px 0; }
   .features { grid-template-columns: 1fr; gap: 40px; }
   .compare { grid-template-columns: 1fr; gap: 56px; }
+  .plans { grid-template-columns: 1fr; gap: 36px; }
   .graph { margin-top: 56px; }
   .graph text { font-size: 28px; }
   .callout { top: -10%; left: 50%; }
@@ -371,7 +376,7 @@ footer p { margin: 0; border: 0; padding: 0; }
     <nav aria-label="Page">
       <a class="wide" href="#plateau">Plateaus</a>
       <a class="wide" href="#highlights">Highlights</a>
-      <a class="wide" href="#pro">Free and Pro</a>
+      <a class="wide" href="#pricing">Pricing</a>
       <a class="tool" href="plateau-checker.html">Plateau Checker</a>
       <a class="pill-sm" href="support.html">Support</a>
     </nav>
@@ -391,7 +396,7 @@ footer p { margin: 0; border: 0; padding: 0; }
     <p class="intro">A strength coach for lifters who run their own plan. It keeps your plan yours, and steps in when a lift stops moving.</p>
     <div class="ctas">
       <span class="pill">Coming soon to the App Store</span>
-      <small>Free for iPhone, with optional Pro</small>
+      <small>For iPhone</small>
     </div>
   </div>
   <div class="stage" id="stage">
@@ -557,39 +562,57 @@ footer p { margin: 0; border: 0; padding: 0; }
   </div>
 </section>
 
-<section class="band grey" id="pro" aria-labelledby="pro-title">
+<section class="band grey" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="centered rise">
-      <p class="kicker">Free and Pro</p>
-      <h2 id="pro-title">Free to train. <span class="soft">Pro to coach.</span></h2>
+      <p class="kicker">Pricing</p>
+      <h2 id="pricing-title">One subscription. <span class="soft">All of LoadOut.</span></h2>
+      <p class="lede">LoadOut Pro opens the whole app. Pick how often you pay.</p>
+    </div>
+    <div class="plans rise">
+      <div>
+        <h3>Monthly</h3>
+        <p class="price">CHF&nbsp;10</p>
+        <p class="per">a month</p>
+      </div>
+      <div>
+        <h3>Every 3 months</h3>
+        <p class="price">CHF&nbsp;20</p>
+        <p class="per">CHF&nbsp;6.67 a month</p>
+      </div>
+      <div>
+        <h3>Yearly</h3>
+        <p class="price">CHF&nbsp;45</p>
+        <p class="per">CHF&nbsp;3.75 a month</p>
+      </div>
     </div>
     <div class="compare rise">
       <div>
-        <h3>Free</h3>
-        <p class="sub">For everyone, for good</p>
+        <h3>Train</h3>
+        <p class="sub">Every workout, done well</p>
         <ul>
-          <li>Logging every workout</li>
+          <li>Logging every workout, with your full history</li>
           <li>Plates for every set</li>
           <li>Your maxes and working weights</li>
-          <li>Rest timer and widgets</li>
-          <li>Spotting a stalled lift</li>
+          <li>Rest timer, Live Activities and widgets</li>
+          <li>Cardio and WODs</li>
+          <li>Every exercise guide</li>
         </ul>
       </div>
       <div>
-        <h3>LoadOut Pro</h3>
-        <p class="sub">Monthly, every 3 months or yearly</p>
+        <h3>Coach</h3>
+        <p class="sub">When a lift stops moving</p>
         <ul>
+          <li>Spotting a stalled lift</li>
           <li>Plateau fixes and their two-week check</li>
           <li>Automatic weight increases</li>
           <li>The live comparison with last time</li>
-          <li>Build to a Max</li>
-          <li>Unlimited and repeating plans, RPE</li>
+          <li>Build to a Max, unlimited and repeating plans, RPE</li>
           <li>Volume, muscle balance and every lift's progress</li>
-          <li>More gyms, full history, every exercise guide</li>
         </ul>
       </div>
     </div>
-    <p class="fineprint">LoadOut Pro is an optional auto-renewing subscription, charged to your Apple Account. Manage or cancel it anytime in Settings › Apple Account › Subscriptions.</p>
+    <p class="fineprint">LoadOut needs a LoadOut Pro subscription, charged to your Apple Account. There is no trial or introductory price. It renews automatically unless you cancel at least 24 hours before the end of the period; manage or cancel anytime in Settings › Apple Account › Subscriptions. Prices in your currency are shown in the App Store before you buy. An account is optional.</p>
   </div>
 </section>
 
