@@ -59,9 +59,12 @@
     titles.append(el('h3', '', finding.name));
     titles.append(el('p', 'where', finding.kind === 'same'
       ? `${finding.plan} · the same ${finding.sameCount} sessions in a row since ${check.day(finding.since)}`
+      : finding.kind === 'stuck'
+      ? `${finding.plan} · no step up and no better set, the last 3 sessions`
       : `${finding.plan} · ${check.trailText(finding, outcome.unit)}`));
     head.append(titles);
-    const line = spark(finding.series, finding.kind === 'same' ? Math.min(finding.sameCount, finding.series.length) : 1);
+    const line = spark(finding.series, finding.kind === 'same' ? Math.min(finding.sameCount, finding.series.length)
+      : finding.kind === 'stuck' ? Math.min(3, finding.series.length) : 1);
     if (line) head.append(line);
     tile.append(head);
 

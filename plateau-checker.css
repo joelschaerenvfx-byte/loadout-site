@@ -3,7 +3,8 @@
    the numbers and a small line for each lift. */
 .checker .doc-head { margin-bottom: 40px; }
 .checker section[hidden] { display: none; }
-.checker #result:focus { outline: none; }
+/* The result takes focus when it's ready, so a screen reader reads it; a keyboard still sees the ring. */
+.checker #result:focus:not(:focus-visible) { outline: none; }
 
 button { font: inherit; letter-spacing: inherit; color: inherit; }
 button.button { border: 0; cursor: pointer; }

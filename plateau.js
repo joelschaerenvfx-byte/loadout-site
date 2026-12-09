@@ -2,7 +2,8 @@
 // (one row per set) and finds the lifts that are stuck or sliding, with the change that fits.
 //
 // A port of the app's own rules, so the page finds what the app finds:
-//   LoadOut/Workout/Model/Plateau.swift         isStalled, isDeclining, Scheme, adjustments, measure
+//   LoadOut/Workout/Model/Plateau.swift         isStuck, isStalled, isDeclining, stalls, Scheme,
+//                                               adjustments, measure
 //   LoadOut/Workout/Model/PlateauOption.swift   how each change reads
 //   LoadOut/Workout/Model/ProgressionStep.swift the step up by what it's lifted with
 //   Shared/Core/OneRepMax.swift                 the four formulas
@@ -11,8 +12,11 @@
 // logs and compares.
 //
 // Where it differs from the app, on purpose: there is no exercise catalog here, so a lift is
-// read from its name and its sets (see `metricOf`, `loadOf`), no accessory is suggested, and
-// every weight stays in the file's own unit instead of going through kilograms.
+// read from its name and its sets (see `metricOf`, `loadOf`), no swap or accessory is
+// suggested, and every weight stays in the file's own unit instead of going through
+// kilograms. A log has no plan, so no raise to count from and no system to switch: the same
+// sets every time were what was aimed for (a step up is the advice), sets that varied had
+// misses (a reset comes first). The Plateau Audit reads exports the same way.
 //
 // No DOM in this file. `PlateauCheck.parse(text)` reads, `PlateauCheck.check(parsed, unit)`
 // judges, `PlateauCheck.text(result)` writes the result out as plain text.
@@ -21,6 +25,10 @@
 
   var SESSIONS = 3;       // how many times in a row make a plateau
   var DECLINE_DAYS = 21;  // how far back a decline is looked for
+  var STALE_DAYS = 42;    // a lift not done for this long is history, not a plateau
+  var BREAK_DAYS = 14;    // a gap this long between two sessions starts the count again
+  var HIGH_REPS = 12;     // above this, a weighted set is measured by its reps at its weight
+  var DAY = 86400000;
   var NBSP = ' ';
 
   // MARK: CSV
@@ -343,7 +351,17 @@
     var maxes = working.map(function (line) {
       return line.weight !== null && line.reps !== null ? estimatedMax(line.weight, line.reps) : null;
     });
-    if (metric === 'weightReps') return best('estimatedMax', maxes);
+    if (metric === 'weightReps') {
+      // High reps at the heaviest weight: reps at that weight, as an estimate caps them.
+      var lifted = working.filter(function (line) { return line.weight > 0 && line.reps > 0; });
+      if (lifted.length) {
+        var top = Math.max.apply(null, lifted.map(function (line) { return line.weight; }));
+        var most = Math.max.apply(null, lifted.filter(function (line) { return Math.abs(line.weight - top) < 0.01; })
+          .map(function (line) { return line.reps; }));
+        if (most > HIGH_REPS) return { kind: 'reps', value: most, weight: top };
+      }
+      return best('estimatedMax', maxes);
+    }
     if (metric === 'bodyweightReps') {
       return working.some(function (line) { return line.weight > 0; }) ? best('estimatedMax', maxes) : best('reps', pick('reps'));
     }
@@ -352,6 +370,69 @@
       return line.distance !== null && line.duration > 0 ? line.distance / line.duration : null;
     });
     return best('speed', speeds) || best('distance', pick('distance')) || best('seconds', pick('duration'));
+  }
+
+  // Whether two measures say anything about each other: the same kind, and reps at a weight
+  // only against reps at a weight.
+  function compares(a, b) {
+    return a.kind === b.kind && (a.weight == null) === (b.weight == null);
+  }
+
+  // Whether `b` beats `a` by a margin worth noting: at least 1 %, and the kind's least gain
+  // (half a kilogram of estimated max). Reps at a weight: more at the same weight, or as many
+  // at a heavier one.
+  function isBeaten(a, b, unit) {
+    if (!compares(a, b)) return false;
+    if (a.weight != null && b.weight != null) {
+      if (b.weight > a.weight + 0.01) return b.value >= a.value;
+      if (b.weight < a.weight - 0.01) return false;
+    }
+    var least = a.kind === 'estimatedMax' ? (unit === 'lb' ? 0.5 / 0.45359237 : 0.5) : a.kind === 'speed' ? 0.02 : 1;
+    return b.value - a.value >= Math.max(least, a.value * 0.01);
+  }
+
+  // The newest three of `measures` (oldest first, one per session, null with nothing to
+  // measure) were stuck: none of them better than every comparable session before it. A
+  // session with nothing comparable before it is a change, not a plateau.
+  function isStuck(measures, unit) {
+    if (measures.length < SESSIONS) return false;
+    for (var i = measures.length - SESSIONS; i < measures.length; i++) {
+      var m = measures[i];
+      if (!m) return false;
+      var earlier = measures.slice(0, i).filter(Boolean);
+      if (!earlier.length) continue;
+      var comparable = earlier.filter(function (e) { return compares(e, m); });
+      if (!comparable.length || comparable.every(function (e) { return isBeaten(e, m, unit); })) return false;
+    }
+    return true;
+  }
+
+  // `history` (oldest first) from after its last break: two weeks or more between sessions.
+  function sinceBreak(history) {
+    var start = history.length - 1;
+    while (start > 0 && history[start].date - history[start - 1].date < BREAK_DAYS * DAY) start--;
+    return history.slice(Math.max(start, 0));
+  }
+
+  // The measures of the last three weeks up to the newest session, oldest first, when they
+  // went down. Like with like, at the weight of the first of them or heavier: a lighter day
+  // by choice is no decline.
+  function decline(history, metric) {
+    var last = history[history.length - 1];
+    var from = new Date(last.date);
+    from.setDate(from.getDate() - DECLINE_DAYS);
+    var recent = history.filter(function (session) { return session.date >= from.getTime(); });
+    var top = function (lines) {
+      var weights = lines.filter(isWorking).map(function (line) { return line.weight; }).filter(function (w) { return w !== null; });
+      return weights.length ? Math.max.apply(null, weights) : 0;
+    };
+    var floor = top(recent[0].lines) - 0.01;
+    var measured = recent.filter(function (session) { return top(session.lines) >= floor; })
+      .map(function (session) { return measure(session.lines, metric); }).filter(Boolean);
+    if (!measured.length) return null;
+    var newest = measured[measured.length - 1];
+    var same = measured.filter(function (m) { return compares(m, newest) && Math.abs((m.weight || 0) - (newest.weight || 0)) < 0.01; });
+    return isDeclining(same.map(function (m) { return m.value; })) ? same : null;
   }
 
   // What a stalled lift keeps doing: its working sets, the fewest reps, the heaviest weight.
@@ -369,15 +450,26 @@
     return scheme;
   }
 
-  // The weight that's about `reps` reps hard for someone with this estimated max.
-  function weightFor(reps, max) { return max / (1 + reps / 30); }
+  // The weight that's about `reps` reps hard for someone with this estimated max: the mean
+  // of the four formulas turned round, as the 1RM tab works it out.
+  function weightFor(reps, max) {
+    if (reps <= 1) return max;
+    return (max / (1 + reps / 30) + max * (1.0278 - 0.0278 * reps)
+      + max * (101.3 - 2.67123 * reps) / 100 + max / Math.pow(reps, 0.10)) / 4;
+  }
 
-  // The changes that fit a stalled lift, most fitting first.
-  function adjustments(scheme, unit, step, isFirst) {
+  // The changes that fit a stalled lift, most fitting first: a step up when what was aimed
+  // for was done (`canGoUp`), else a reset; then the scheme; then first in the plan.
+  function adjustments(scheme, unit, step, isFirst, canGoUp, hasDrop) {
     var options = [], weight = scheme.weight, reps = scheme.reps, max = scheme.max;
     if (scheme.metric === 'weightReps') {
       if (weight !== null && reps !== null && max !== null) {
-        options.push({ kind: 'addWeight', by: step });
+        if (canGoUp) {
+          options.push({ kind: 'addWeight', by: step });
+        } else {
+          var reset = roundTo(weight * 0.9, unit);
+          if (reset < weight) options.push({ kind: 'reset', weight: reset });
+        }
         if (reps <= 6) {
           if (scheme.sets < 5) options.push({ kind: 'moreSets', count: 5 });
           var lighter = roundTo(weightFor(10, max), unit);
@@ -386,7 +478,7 @@
           options.push({ kind: 'range', sets: scheme.sets, low: reps, high: reps + 4, weight: null });
           // Fives at about 90 % of what five reps take, and never lighter than now.
           options.push({ kind: 'block', sets: 5, reps: 5, weight: Math.max(roundTo(0.9 * weightFor(5, max), unit), weight + step) });
-          options.push({ kind: 'dropSet', weight: roundTo(weight * 0.8, unit) });
+          if (!hasDrop) options.push({ kind: 'dropSet', weight: roundTo(weight * 0.8, unit) });
         } else {
           options.push({
             kind: 'range', sets: Math.max(scheme.sets, 3), low: 8, high: 12,
@@ -395,9 +487,11 @@
         }
       }
     } else if (scheme.metric === 'bodyweightReps') {
+      // Weight added, every rep done: a little more of it.
+      if (canGoUp && weight > 0) options.push({ kind: 'addWeight', by: grid(unit) });
       if (scheme.sets < 5) options.push({ kind: 'moreSets', count: scheme.sets + 1 });
       if (reps !== null) options.push({ kind: 'range', sets: scheme.sets, low: reps, high: reps + 4, weight: null });
-      if (reps !== null && reps >= 6) options.push({ kind: 'dropSet', weight: null });
+      if (reps !== null && reps >= 6 && !hasDrop) options.push({ kind: 'dropSet', weight: null });
     } else if (scheme.sets < 5) {
       options.push({ kind: 'moreSets', count: scheme.sets + 1 });
     }
@@ -405,12 +499,13 @@
     return options;
   }
 
-  // The changes for a lift going down: lighter for a while, fewer sets, first. Not more work.
+  // The changes for a lift going down: a deload week, lighter for a while, fewer sets,
+  // first. Not more work.
   function declineAdjustments(scheme, unit, isFirst) {
-    var options = [];
+    var options = [{ kind: 'deloadWeek' }];
     if (scheme.metric === 'weightReps' && scheme.weight !== null) {
       var lighter = roundTo(scheme.weight * 0.9, unit);
-      if (lighter < scheme.weight) options.push({ kind: 'deload', by: scheme.weight - lighter });
+      if (lighter < scheme.weight) options.push({ kind: 'reset', weight: lighter });
     }
     if (scheme.sets > 2) options.push({ kind: 'fewerSets', count: scheme.sets - 1 });
     if (!isFirst) options.push({ kind: 'first' });
@@ -435,9 +530,8 @@
     if (option.kind === 'addWeight') {
       step = up() - weight;
       if (step > 0.001) result.by = step;
-    } else if (option.kind === 'deload') {
-      step = weight - down(option.by);
-      if (step > 0.001) result.by = step;
+    } else if (option.kind === 'reset') {
+      result.weight = down(weight * 0.1);
     } else if (option.kind === 'block' || option.kind === 'range' || option.kind === 'dropSet') {
       result.weight = snap(option.weight);
     }
@@ -470,7 +564,15 @@
     switch (option.kind) {
       case 'addWeight': return {
         title: 'Go up to ' + w((scheme.weight || 0) + option.by),
-        detail: 'Same ' + scheme.sets + ' × ' + reps + '. You did every rep three times: you\'re ready for the next step.'
+        detail: 'Same ' + scheme.sets + ' × ' + reps + '. You did every rep last time: you\'re ready for the next step.'
+      };
+      case 'reset': return {
+        title: 'Reset to ' + w(option.weight),
+        detail: 'About 10 % off each set, then build back up from there.'
+      };
+      case 'deloadWeek': return {
+        title: 'Take a deload week',
+        detail: 'From tomorrow, every workout lighter for a week. Then back to the plan, fresher.'
       };
       case 'moreSets': return {
         title: current ? option.count + ' × ' + reps + ' at ' + current
@@ -496,10 +598,6 @@
       case 'dropSet': return {
         title: option.weight !== null ? 'Add a drop set at ' + w(option.weight) : 'Add a drop set',
         detail: 'One more set straight after the last, lighter, to the end.'
-      };
-      case 'deload': return {
-        title: 'Lighter: ' + scheme.sets + ' × ' + reps + ' at ' + w((scheme.weight || 0) - option.by),
-        detail: 'About 10 % off to recover, then build back up from there.'
       };
       case 'fewerSets': return {
         title: option.count === 1 ? 'One set' : option.count + ' sets instead of ' + scheme.sets,
@@ -576,6 +674,8 @@
     planNames.sort();
 
     var findings = [], moving = [], tracked = 0;
+    // As of the log's last workout, an hour long, as the app imports it.
+    var logEnd = Math.max.apply(null, sessions.map(function (session) { return session.date; })) + 3600000;
     var past = { count: 0, name: null, sessions: 0, days: 0 };
 
     planNames.forEach(function (planName) {
@@ -607,18 +707,17 @@
           var m = measure(session.lines, lift.metric);
           return m ? { date: session.date, kind: m.kind, value: m.value } : null;
         });
+        // Only the sessions since the last break count, and a lift not done for six weeks
+        // before the log ends is history. Going down says more than stuck: looked for first.
+        var counted = sinceBreak(history);
         var kind = null, trail = null;
-        if (isStalled(history)) {
-          kind = 'same';
-        } else {
-          // The sessions of the last three weeks, measured like with like.
-          var from = new Date(last.date);
-          from.setDate(from.getDate() - DECLINE_DAYS);
-          var recent = series.filter(function (point) { return point && point.date >= from.getTime(); });
-          if (recent.length) {
-            var lastKind = recent[recent.length - 1].kind;
-            var same = recent.filter(function (point) { return point.kind === lastKind; });
-            if (isDeclining(same.map(function (point) { return point.value; }))) { kind = 'declining'; trail = same; }
+        if (logEnd - last.date <= STALE_DAYS * DAY) {
+          var declining = decline(counted, lift.metric);
+          if (declining) {
+            kind = 'declining';
+            trail = declining;
+          } else if (isStuck(counted.map(function (session) { return measure(session.lines, lift.metric); }), unit)) {
+            kind = isStalled(counted) ? 'same' : 'stuck';
           }
         }
         if (!kind) {
@@ -628,8 +727,11 @@
 
         var scheme = schemeOf(last.lines, lift.metric);
         var isFirst = position === 0;
-        var options = (kind === 'same'
-          ? adjustments(scheme, unit, stepFor(lift.load, scheme.weight, unit), isFirst)
+        // The same sets every time: what was aimed for, and done.
+        var canGoUp = kind === 'same';
+        var hasDrop = canGoUp && last.lines.some(function (line) { return line.kind === 'drop'; });
+        var options = (kind !== 'declining'
+          ? adjustments(scheme, unit, stepFor(lift.load, scheme.weight, unit), isFirst, canGoUp, hasDrop)
           : declineAdjustments(scheme, unit, isFirst))
           .map(function (option) { return fitted(option, scheme.weight, lift.load, unit); })
           .map(function (option) {
@@ -645,7 +747,7 @@
           name: name, plan: planName, kind: kind, metric: lift.metric,
           sameCount: run, since: history[history.length - run].date, date: last.date,
           sets: last.lines.filter(isWorking).map(function (line) { return setText(line, lift.metric); }),
-          trail: trail ? trail.map(function (point) { return point.value; }) : null,
+          trail: trail ? (trail.length > 2 ? [trail[0], trail[trail.length - 1]] : trail).map(function (point) { return point.value; }) : null,
           trailKind: trail ? trail[0].kind : null,
           series: shown.slice(-12).map(function (point) { return point.value; }),
           options: options
@@ -660,7 +762,7 @@
       setCount: parsed.sets.length, skipped: parsed.skipped,
       workouts: sessions.length, first: Math.min.apply(null, dates), last: Math.max.apply(null, dates),
       routines: planNames.length, tracked: tracked,
-      stalled: findings.filter(function (finding) { return finding.kind === 'same'; }),
+      stalled: findings.filter(function (finding) { return finding.kind !== 'declining'; }),
       declining: findings.filter(function (finding) { return finding.kind === 'declining'; }),
       moving: moving, past: past
     };
@@ -673,7 +775,8 @@
   function dayYear(time) { return day(time) + ', ' + new Date(time).getFullYear(); }
   function plural(count, one, many) { return count + ' ' + (count === 1 ? one : many); }
 
-  // "estimated max 59 kg → 58 kg → 56 kg", or what went down for a lift without a weight.
+  // "estimated max 59 kg → 56 kg": where it started and where it is now, or what went down
+  // for a lift without a weight.
   function trailText(finding, unit) {
     if (finding.trailKind === 'estimatedMax') {
       return 'estimated max ' + finding.trail.map(function (value) { return withUnit(value, unit, 0); }).join(' → ');
@@ -696,8 +799,11 @@
     if (result.stalled.length) {
       out.push('STUCK RIGHT NOW', '');
       result.stalled.forEach(function (finding) {
-        out.push(finding.name + ' (' + finding.plan + '): the same ' + finding.sameCount + ' sessions in a row since '
-          + day(finding.since) + ': ' + finding.sets.join(' · '));
+        out.push(finding.kind === 'same'
+          ? finding.name + ' (' + finding.plan + '): the same ' + finding.sameCount + ' sessions in a row since '
+            + day(finding.since) + ': ' + finding.sets.join(' · ')
+          : finding.name + ' (' + finding.plan + '): no step up and no better set the last ' + SESSIONS + ' sessions, last '
+            + finding.sets.join(' · '));
         if (finding.options.length) {
           out.push('→ Try: ' + finding.options[0].title + '. ' + finding.options[0].detail);
           var others = finding.options.slice(1, 3).map(function (option) { return option.title; });
