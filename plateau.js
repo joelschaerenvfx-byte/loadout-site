@@ -33,9 +33,10 @@
 
   // MARK: CSV
 
-  // Comma or semicolon, whichever the header row has more of outside quotes.
+  // Comma, semicolon or tab, whichever the header row has most of outside quotes. Some
+  // exports come as tab-separated files.
   function detectDelimiter(text) {
-    var commas = 0, semicolons = 0, quoted = false;
+    var commas = 0, semicolons = 0, tabs = 0, quoted = false;
     for (var i = 0; i < text.length; i++) {
       var c = text[i];
       if (c === '"') quoted = !quoted;
@@ -43,7 +44,9 @@
       if (c === '\n' || c === '\r') break;
       if (c === ',') commas++;
       if (c === ';') semicolons++;
+      if (c === '\t') tabs++;
     }
+    if (tabs > commas && tabs > semicolons) return '\t';
     return semicolons > commas ? ';' : ',';
   }
 
@@ -82,7 +85,33 @@
     return isFinite(value) ? value : null;
   }
 
-  var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  // Month names as exports in other languages write them: English, German, French, Spanish,
+  // Italian, Portuguese, Dutch and Russian, full or cut short ("Aug", "août", "ago", "авг.").
+  var MONTHS = [
+    /^(jan|jän|ene|gen|янв)/, /^(feb|fév|fev|фев)/, /^(mar|mär|maa|мар)/, /^(apr|avr|abr|апр)/,
+    /^(may|mai|mag|mei|ма[йя])/, /^(jun|juin|giu|июн)/, /^(jul|juil|lug|июл)/, /^(aug|aoû|aou|ago|авг)/,
+    /^(sep|set|сен)/, /^(oct|okt|ott|out|окт)/, /^(nov|ноя)/, /^(dec|dez|déc|dic|дек)/
+  ];
+
+  function monthIn(word) {
+    word = word.toLowerCase();
+    for (var i = 0; i < MONTHS.length; i++) if (MONTHS[i].test(word)) return i;
+    return null;
+  }
+
+  // "3 Aug 2026, 18:00", "Aug 3, 2026 6:00 PM", "3. Aug. 2026, 18:00", "3 août 2026 à 18:00",
+  // "3 ago 2026, 6:00 p. m.": a day, a month name, a four-digit year and a time, in any order
+  // and with any words between them.
+  function namedMonthDate(s) {
+    var time = /(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([ap])\.?\s?m\b\.?)?/i.exec(s);
+    var rest = time ? s.slice(0, time.index) + ' ' + s.slice(time.index + time[0].length) : s;
+    var words = rest.match(/[^\s\d.,\/-]{3,}/g) || [], month = null;
+    for (var i = 0; i < words.length && month === null; i++) month = monthIn(words[i]);
+    var year = /(?:^|\D)(\d{4})(?!\d)/.exec(rest), day = /(?:^|\D)(\d{1,2})(?!\d)/.exec(rest);
+    if (month === null || !year || !day) return null;
+    return local(year[1], month, day[1], time && time[1], time && time[2], time && time[3],
+      time && time[4] ? time[4] + 'm' : undefined);
+  }
 
   function local(y, m, d, h, min, s, meridiem) {
     h = +h || 0;
@@ -108,33 +137,30 @@
     if ((m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?$/.exec(s))) {
       return local(m[1], m[2] - 1, m[3], m[4], m[5], m[6]);
     }
-    if ((m = /^(\d{1,2}) ([A-Za-z]{3})[a-z]*\.?,? (\d{4}),? (\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$/.exec(s))) {
-      return local(m[3], MONTHS[m[2].toLowerCase()], m[1], m[4], m[5], m[6], m[7]);
-    }
-    if ((m = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4}),? (\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$/.exec(s))) {
-      return local(m[3], MONTHS[m[1].toLowerCase()], m[2], m[4], m[5], m[6], m[7]);
-    }
     if ((m = /^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})(?:,? (\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(s))) {
       return local(m[3], m[2] - 1, m[1], m[4], m[5], m[6]);
     }
-    return null;
+    return namedMonthDate(s);
   }
 
   // MARK: Reading the file
 
   // Columns are found by their heading, not their position, so a reordered or extended export
-  // still reads. The headings are the ones workout logs have used for each.
+  // still reads. The headings are the ones workout logs have used for each, in English and as
+  // a German Strong export writes them ("Reihenfolge festlegen" is its "Set Order").
   var COLUMNS = {
-    date: ['date', 'start_time', 'start time', 'workout date'],
-    workout: ['workout name', 'title', 'workout', 'workout_name', 'routine'],
-    exercise: ['exercise name', 'exercise_title', 'exercise', 'exercise_name'],
-    setOrder: ['set order', 'set_index', 'set index', 'set'],
+    date: ['date', 'start_time', 'start time', 'workout date', 'datum'],
+    workout: ['workout name', 'title', 'workout', 'workout_name', 'routine', 'workout-name'],
+    exercise: ['exercise name', 'exercise_title', 'exercise', 'exercise_name', 'name der übung', 'übung'],
+    setOrder: ['set order', 'set_index', 'set index', 'set', 'reihenfolge festlegen', 'satz'],
     setType: ['set_type', 'set type'],
-    weight: ['weight', 'weight (kg)', 'weight_kg', 'weight (lbs)', 'weight (lb)', 'weight_lbs', 'weight_lb'],
+    weight: ['weight', 'weight (kg)', 'weight_kg', 'weight (lbs)', 'weight (lb)', 'weight_lbs', 'weight_lb',
+      'gewicht', 'gewicht (kg)', 'gewicht (lbs)'],
     weightUnit: ['weight unit', 'weight_unit'],
-    reps: ['reps', 'repetitions'],
-    seconds: ['seconds', 'duration_seconds', 'duration (s)', 'time (s)'],
-    distance: ['distance', 'distance_km', 'distance (km)', 'distance (m)', 'distance_meters', 'distance_m', 'distance (mi)', 'distance_miles'],
+    reps: ['reps', 'repetitions', 'wiederh.', 'wiederholungen'],
+    seconds: ['seconds', 'duration_seconds', 'duration (s)', 'time (s)', 'sekunden'],
+    distance: ['distance', 'distance_km', 'distance (km)', 'distance (m)', 'distance_meters', 'distance_m', 'distance (mi)', 'distance_miles',
+      'entfernung', 'distanz'],
     distanceUnit: ['distance unit', 'distance_unit'],
     part: ['part']
   };
@@ -147,6 +173,26 @@
   function unitIn(text) {
     var s = String(text || '').toLowerCase();
     return /lb/.test(s) ? 'lb' : /kg/.test(s) ? 'kg' : null;
+  }
+
+  // Strong writes its headings in the phone's language, but always in the same order: date,
+  // workout name, duration, exercise name, set order, weight, reps, distance, seconds, then
+  // notes and RPE. A file whose headings aren't known is read by position when its rows
+  // have that shape.
+  var STRONG_LAYOUT = { date: 0, workout: 1, exercise: 3, setOrder: 4, weight: 5, reps: 6, distance: 7, seconds: 8 };
+
+  function strongShaped(rows) {
+    var sample = rows.slice(1, 201);
+    if (rows[0].length < 9 || !sample.length) return false;
+    function mostly(test) {
+      var hits = sample.filter(function (row) { return row.length >= 9 && test(row); }).length;
+      return hits >= sample.length * 0.9;
+    }
+    function numeric(text) { return text.trim() === '' || number(text) !== null; }
+    return mostly(function (row) { return date(row[0]) !== null; })
+      && mostly(function (row) { return row[3].trim() !== '' && number(row[3]) === null; })
+      && mostly(function (row) { return /^\s*(\d+|[a-z])\s*$/i.test(row[4]) || /[^\d\s]{3,}/.test(row[4]); })
+      && mostly(function (row) { return numeric(row[5]) && numeric(row[6]); });
   }
 
   function fail(code, columns) {
@@ -175,6 +221,11 @@
       }
     });
     var missing = ['date', 'exercise'].filter(function (column) { return index[column] === undefined; });
+    if (missing.length && strongShaped(rows)) {
+      index = {};
+      Object.keys(STRONG_LAYOUT).forEach(function (column) { index[column] = STRONG_LAYOUT[column]; });
+      missing = [];
+    }
     if (missing.length) throw fail('columns', missing.map(function (column) { return COLUMNS[column][0]; }));
 
     var unit = index.weight === undefined ? null : unitIn(names[index.weight]);
@@ -190,8 +241,9 @@
       }
       var dateText = field('date'), exercise = field('exercise'), when = date(dateText);
       var order = field('setOrder'), type = field('setType').toLowerCase().replace(/[^a-z]/g, '');
-      // Some exports list each rest timer as a row of its own.
-      if (!exercise || when === null || /rest/i.test(order)
+      // Some exports list each rest timer as a row of its own, its set order a word ("Rest
+      // Timer", or the same in the phone's language) where a set has a number or a letter.
+      if (!exercise || when === null || /rest/i.test(order) || /[^\d\s]{3,}/.test(order)
         || UNJUDGED_PARTS.indexOf(field('part').toLowerCase()) >= 0) { skipped++; return; }
       if (unit === null) unit = unitIn(field('weightUnit'));
 
