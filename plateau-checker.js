@@ -103,8 +103,9 @@
     const head = el('div');
     head.append(el('p', 'readline', `${workouts} · ${check.dayYear(outcome.first)} – ${check.dayYear(outcome.last)} · ${lifts}`));
     if (isSample) head.append(el('p', 'sampleline', 'A made-up sample log, to show what a result looks like.'));
-    if (!outcome.unitKnown) {
-      // The file doesn't name its unit: the suggestions land on 2.5 kg or 5 lb steps, so ask.
+    {
+      // Every weight in the unit picked, converted from the file's own (kilograms when the
+      // file doesn't say); the suggestions land on 2.5 kg or 5 lb steps.
       const row = el('div', 'unit');
       row.append(el('span', '', 'Weights in'));
       const keys = el('div');

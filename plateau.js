@@ -203,7 +203,7 @@
   }
 
   // The file as sets, oldest workout first. Weights stay as the file wrote them; `unit` is
-  // the file's own when it says so, else null and the lifter picks. Throws an Error whose
+  // the file's own when it says so, else null (read as kilograms, see `check`). Throws an Error whose
   // `code` is "empty", "columns" (with `columns`, the headings it looked for) or "nosets".
   function parse(text) {
     var body = String(text || '');
@@ -687,13 +687,25 @@
 
   function daysBetween(from, to) { return Math.round((to - from) / 86400000); }
 
-  // Judges a parsed file. `unit` ("kg" or "lb") is used when the file doesn't name its own.
+  var LB_PER_KG = 2.20462262;
+
+  // Judges a parsed file in `unit` ("kg" or "lb"), by default the file's own. A file that
+  // doesn't name its unit is read as kilograms. Asked for the other unit, every weight is
+  // converted first (to a tenth), so the steps and suggestions land on that unit's plates.
   function check(parsed, unit) {
-    unit = parsed.unit || unit || 'kg';
+    var fileUnit = parsed.unit || 'kg';
+    unit = unit === 'lb' || unit === 'kg' ? unit : fileUnit;
+    var factor = unit === fileUnit ? 1 : unit === 'lb' ? LB_PER_KG : 1 / LB_PER_KG;
+    var all = factor === 1 ? parsed.sets : parsed.sets.map(function (set) {
+      var copy = {};
+      Object.keys(set).forEach(function (key) { copy[key] = set[key]; });
+      if (copy.weight !== null) copy.weight = Math.round(copy.weight * factor * 10) / 10;
+      return copy;
+    });
 
     // Each lift, read once from all its sets.
     var byName = {};
-    parsed.sets.forEach(function (set) { (byName[set.exercise] = byName[set.exercise] || []).push(set); });
+    all.forEach(function (set) { (byName[set.exercise] = byName[set.exercise] || []).push(set); });
     var lifts = {};
     Object.keys(byName).forEach(function (name) {
       var metric = metricOf(name, byName[name]);
@@ -703,7 +715,7 @@
     // Workouts, oldest first; every workout name is a routine, and only sessions of the same
     // routine are compared, like with like.
     var sessions = [], bySession = {};
-    parsed.sets.forEach(function (set) {
+    all.forEach(function (set) {
       var session = bySession[set.sessionKey];
       if (!session) {
         session = bySession[set.sessionKey] = { date: set.date, workout: set.workout, names: [], lines: {} };
@@ -810,7 +822,7 @@
     moving = moving.filter(function (name) { return !findings.some(function (finding) { return finding.name === name; }); });
     var dates = sessions.map(function (session) { return session.date; });
     return {
-      unit: unit, unitKnown: parsed.unit !== null,
+      unit: unit, unitKnown: parsed.unit !== null, fileUnit: fileUnit, converted: factor !== 1,
       setCount: parsed.sets.length, skipped: parsed.skipped,
       workouts: sessions.length, first: Math.min.apply(null, dates), last: Math.max.apply(null, dates),
       routines: planNames.length, tracked: tracked,
