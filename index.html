@@ -333,6 +333,22 @@ footer p { margin: 0; border: 0; padding: 0; }
 .rise.in { opacity: 1; transform: none; }
 @media (scripting: none) { .rise { opacity: 1; transform: none; } }
 
+/* Mind: one slow breath, four seconds in and six out, the way the app paces it. */
+.breath { width: min(320px, 70vw); margin: 72px auto 0; }
+.breath .orb { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle closest-side at 50% 44%, #C2D6E6 0%, #7C9CB6 30%, #2C4A63 66%, rgba(44, 74, 99, 0) 100%); transform: scale(.72); }
+.breath .word { position: relative; height: 1.5em; margin: -8px 0 0; text-align: center; font: 400 1.3125rem/1.5 "New York", ui-serif, Georgia, serif; letter-spacing: .02em; color: #A1A1A6; }
+.breath .word span { position: absolute; inset: 0; }
+.breath .word .out { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .breath .orb { animation: breathe 10s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .breath .word .in { animation: word-in 10s ease infinite; }
+  .breath .word .out { animation: word-out 10s ease infinite; }
+}
+@keyframes breathe { 0%, 100% { transform: scale(.72); } 40% { transform: scale(1); } }
+@keyframes word-in { 0%, 34% { opacity: 1; } 40%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes word-out { 0%, 36% { opacity: 0; } 42%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.mind-note { margin: 72px auto 0; text-align: center; color: #86868B; font-size: .9375rem; max-width: 48ch; }
+
 @media (max-width: 900px) {
   .band { padding: 88px 0; }
   .tiles { grid-template-columns: 1fr 1fr; }
@@ -365,6 +381,17 @@ footer p { margin: 0; border: 0; padding: 0; }
 }
 @media (prefers-contrast: more) {
   :root { --text2: #3A3A3C; --text3: #48484A; --line: #8E8E93; }
+}
+/* Continuous corners, the way iOS draws them: a superellipse that eases into the edge
+   instead of a circular arc that meets it with a kink. Apple's corner reaches about 1.53x
+   its radius along each edge, so the radius grows by that and the curve tightens to keep
+   the same weight. Browsers without corner-shape keep the round corners above. */
+@supports (corner-shape: superellipse(2)) {
+  .tile { border-radius: 43px; corner-shape: superellipse(1.7); }
+  .step-up div { border-radius: 15px; corner-shape: superellipse(1.7); }
+  .phone { border-radius: 22.5% / 10.7%; corner-shape: superellipse(1.7); }
+  .phone .screen { border-radius: 19.1% / 8.8%; corner-shape: superellipse(1.7); }
+  @media (max-width: 640px) { .tile { border-radius: 37px; } }
 }
 </style>
 </head>
@@ -513,10 +540,30 @@ footer p { margin: 0; border: 0; padding: 0; }
       <article class="tile t-small rise">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6z"/></svg>
         <h3>Apple Health.</h3>
-        <p class="copy">Finished workouts saved to Health, if you turn it on.</p>
+        <p class="copy">Finished workouts and Mindful Minutes saved to Health, if you turn it on.</p>
       </article>
 
     </div>
+  </div>
+</section>
+
+<section class="band black" id="mind" aria-labelledby="mind-title">
+  <div class="wrap">
+    <div class="centered rise">
+      <p class="kicker">Mind</p>
+      <h2 id="mind-title">Stay calm under the&nbsp;bar.</h2>
+      <p class="lede">The breathing, words and rehearsal athletes use when it counts, paced by touch and sound, a tap away between sets.</p>
+    </div>
+    <div class="breath rise" role="img" aria-label="A circle that grows as you breathe in for four seconds, and shrinks as you breathe out for six.">
+      <div class="orb"></div>
+      <p class="word" aria-hidden="true"><span class="in">Breathe in</span><span class="out">Breathe out</span></p>
+    </div>
+    <div class="three rise">
+      <div><h3>Breathe</h3><p>Box or vortex breathing before a heavy set, <b>the physiological sigh</b> after a miss, long exhales to come down. One minute or ten.</p></div>
+      <div><h3>Your words</h3><p>Cue words, <b>a routine before heavy sets</b> and if–then plans for when a rep slows, there when you need them.</p></div>
+      <div><h3>See it first</h3><p>A spoken rehearsal of <b>your next heavy set</b>, from your plan and your own words. Then a body scan to wind down.</p></div>
+    </div>
+    <p class="mind-note rise">How you feel stays on your iPhone. Sessions can go to Apple Health as Mindful Minutes, if you turn it on.</p>
   </div>
 </section>
 

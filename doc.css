@@ -176,3 +176,13 @@ footer p { margin: 0; }
   .summary, .notice, .contact { background: none; border: 1px solid #999; }
   a { color: inherit; }
 }
+
+/* Continuous corners, the way iOS draws them: a superellipse that eases into the edge
+   instead of a circular arc that meets it with a kink. Apple's corner reaches about 1.53x
+   its radius along each edge, so the radius grows by that and the curve tightens to keep
+   the same weight. Browsers without corner-shape keep the round corners above. */
+@supports (corner-shape: superellipse(2)) {
+  .summary, .contact { border-radius: 28px; corner-shape: superellipse(1.7); }
+  .notice { border-radius: 21px; corner-shape: superellipse(1.7); }
+  @media (max-width: 640px) { .summary { border-radius: 24px; } }
+}
