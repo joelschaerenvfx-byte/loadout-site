@@ -1,12 +1,11 @@
-// The homepage's live pieces: the plateau chart, the loading bar, the 1RM count, the hold disc.
+// The homepage's live pieces: the set table, the bar and its ruler, the percent ladder, the
+// closer look, the month's plate, the tones.
 (() => {
   'use strict';
   const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let reduce = reduceQuery.matches;
   reduceQuery.addEventListener?.('change', e => { reduce = e.matches; });
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const SVGNS = 'http://www.w3.org/2000/svg';
-  const el = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
 
   /* ---------- Things settle in as they scroll into view ---------- */
   const io = new IntersectionObserver(entries => {
@@ -14,23 +13,23 @@
   }, { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rise').forEach(n => io.observe(n));
 
-  /* ---------- Local nav: a hairline once the page moves under it, dark over a black band ----------
-     ---------- Hero: the side phones open out as the page scrolls ----------
-     Where the browser can tie an animation to the scroll position itself, index.html's open-out
-     does the phones and nothing here runs for them. The script below is for the rest. */
+  /* ---------- Local nav: a hairline once the page moves under it, dark over a black band ---------- */
   const nav = document.getElementById('localnav');
-  const darkBands = [...document.querySelectorAll('.band.black')];
-  const stage = document.getElementById('stage');
-  const phones = [...stage.querySelectorAll('[data-par]')];
-  const scripted = !window.CSS?.supports?.('animation-timeline: view()');
+  const darkBands = [...document.querySelectorAll('[data-dark]')];
+  // The browser's own bar follows: black over the dark bands, the page's color elsewhere.
+  const tints = [...document.querySelectorAll('meta[name="theme-color"]')], own = tints.map(t => t.content);
+  let wasDark = false;
+  const words = document.querySelector('[data-words]');
+  words.innerHTML = words.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  const spans = [...words.children];
   // Measured when the layout changes, never while scrolling: a scroll frame only reads scrollY,
   // so it can't force a layout in the middle of a scroll.
-  let navMid = 0, bands = [], stageTop = 0, stageHeight = 0, ticking = false;
+  let navMid = 0, bands = [], wordsTop = 0, wordsHeight = 0, lit = -1, ticking = false;
   function measure() {
     const y = scrollY;
     navMid = nav.offsetHeight / 2;
     bands = darkBands.map(b => { const r = b.getBoundingClientRect(); return [r.top + y, r.bottom + y]; });
-    const r = stage.getBoundingClientRect(); stageTop = r.top + y; stageHeight = r.height;
+    const r = words.getBoundingClientRect(); wordsTop = r.top + y; wordsHeight = r.height;
     onScroll();
   }
   function onScroll() {
@@ -38,15 +37,13 @@
     const y = scrollY, line = y + navMid;
     nav.classList.toggle('stuck', y > 4);
     // Over the black band the bar turns dark, as apple.com's does over a dark section.
-    nav.classList.toggle('on-dark', bands.some(([top, bottom]) => top <= line && bottom >= line));
-    if (!scripted || reduce) return;
-    const top = stageTop - y;
-    if (top > innerHeight || top < -stageHeight) return; // off screen: nothing to move
-    const p = Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight + stageHeight * .5)));
-    for (const s of phones) {
-      const d = Number(s.dataset.par);
-      s.style.translate = d === 0 ? `0 ${(-p * 24).toFixed(1)}px` : `${(d * p * 36).toFixed(1)}px ${(p * 18).toFixed(1)}px`;
-    }
+    const dark = bands.some(([top, bottom]) => top <= line && bottom >= line);
+    nav.classList.toggle('on-dark', dark);
+    if (dark !== wasDark) { wasDark = dark; tints.forEach((t, i) => { t.content = dark ? '#000000' : own[i]; }); }
+    // The sentence fills in, word by word, while it crosses the middle of the screen.
+    const p = reduce ? 1 : (y + innerHeight * .82 - wordsTop) / (innerHeight * .34 + wordsHeight);
+    const n = Math.round(Math.min(1, Math.max(0, p)) * spans.length);
+    if (n !== lit) { lit = n; spans.forEach((s, i) => s.classList.toggle('dim', i >= n)); }
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', measure);
@@ -237,154 +234,244 @@
     return { load, render };
   }
 
-  /* ---------- The Plates tile: a target typed in, the bar loaded for it ---------- */
+  /* ---------- Springs, in Apple's two terms ----------
+     `response` is how quickly it gets there, `damping` 1 means no overshoot. A spring starts from
+     where the thing is and at the speed it has, so it can be caught and turned round at any time. */
+  function spring({ response = .4, damping = 1, onStep, onRest }) {
+    let x = 0, v = 0, to = 0, raf = 0, last = 0;
+    const w = 2 * Math.PI / response;
+    function step(now) {
+      let dt = Math.min(.064, (now - last) / 1000 || .016); last = now;
+      while (dt > 0) { const h = Math.min(dt, .004); v += (w * w * (to - x) - 2 * damping * w * v) * h; x += v * h; dt -= h; }
+      if (Math.abs(to - x) < .02 && Math.abs(v) < .5) { x = to; v = 0; raf = 0; onStep(x); onRest?.(); return; }
+      onStep(x); raf = requestAnimationFrame(step);
+    }
+    return {
+      get value() { return x; },
+      set(value) { cancelAnimationFrame(raf); raf = 0; x = value; v = 0; onStep(x); },
+      to(target, velocity = v) { to = target; v = velocity; if (reduce) return this.set(target), onRest?.(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+    };
+  }
+  // Where a flick would come to rest, as iOS works out the end of a scroll.
+  const project = (velocity, rate = .994) => velocity / 1000 * rate / (1 - rate);
+  const rubberband = (over, size) => over * size * .55 / (size + .55 * Math.abs(over));
+
+  /* A sideways drag that leaves the page free to scroll: it takes hold after a few pixels, keeps
+     the point that was grabbed under the finger, and hands over the speed it is let go with. */
+  function drag(node, { start, move, end, tap }) {
+    let id = null, x0 = 0, held = false, trail = [];
+    node.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      id = e.pointerId; x0 = e.clientX; held = false; trail = [[e.timeStamp, e.clientX]];
+      start?.(e);
+    });
+    node.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      trail.push([e.timeStamp, e.clientX]); while (trail.length > 2 && e.timeStamp - trail[0][0] > 90) trail.shift();
+      if (!held && Math.abs(e.clientX - x0) > 4) { held = true; x0 = e.clientX; node.setPointerCapture(id); }
+      if (held) move(e.clientX - x0, e);
+    });
+    const up = e => {
+      if (e.pointerId !== id) return;
+      id = null;
+      const [t, x] = trail[0], dt = e.timeStamp - t;
+      if (held) end?.(dt > 0 && dt < 200 ? (e.clientX - x) / dt * 1000 : 0); else if (e.type === 'pointerup') tap?.(e); else end?.(0);
+    };
+    node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
+  }
+
+  /* ---------- The bar you can load: any weight, on a 20 kg bar, heaviest against the collar ---------- */
   function platesPiece(card) {
     const bar = Barbell(card.querySelector('[data-barphoto]'));
     const num = card.querySelector('[data-target]'), change = card.querySelector('[data-change]');
-    // The 20 kg bar; each step is one side, heaviest against the collar.
-    const steps = [{ total: 100, side: [25, 15] }, { total: 140, side: [25, 25, 10] }, { total: 180, side: [25, 25, 25, 5] }, { total: 140, side: [25, 25, 10] }];
-    let current = [25, 25, 10], token = 0;
-    bar.load(current, false);
-    const count = (from, to, ms, my) => new Promise(done => {
-      if (reduce) { num.textContent = to; return done(); }
-      const t0 = performance.now(), ease = bezier(.25, .8, .25, 1);
-      const tick = now => {
-        if (my !== token) return done();
-        const k = Math.min(1, (now - t0) / ms);
-        num.textContent = Math.round(from + (to - from) * ease(k));
-        k < 1 ? requestAnimationFrame(tick) : done();
-      };
-      requestAnimationFrame(tick);
+    const ruler = card.querySelector('[data-ruler]'), strip = card.querySelector('[data-strip]');
+    const buttons = [...card.querySelectorAll('[data-add]')];
+    const BAR = 20, MAX = 260, STEP = 2.5, PX = 14; // pixels to a step
+    const at = kg => (kg - BAR) / STEP * PX, WIDTH = at(MAX);
+    strip.style.width = WIDTH + 2 + 'px';
+    for (let kg = BAR; kg <= MAX; kg += 20) { const s = document.createElement('span'); s.textContent = kg; s.style.left = at(kg) + 'px'; strip.append(s); }
+    let total = 0, touched = false, settle = 0;
+    const sideFor = kg => {
+      let left = (kg - BAR) / 2; const side = [];
+      for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (left >= p - 1e-9) { side.push(p); left -= p; }
+      return side;
+    };
+    const near = x => Math.min(MAX, Math.max(BAR, BAR + Math.round(x / PX) * STEP));
+    function show(kg, animated = true) {
+      if (kg === total) return;
+      total = kg;
+      const side = sideFor(kg);
+      num.textContent = kg;
+      change.textContent = side.length ? side.join(', ') + ' each side' : 'Just the bar';
+      ruler.setAttribute('aria-valuenow', kg); ruler.setAttribute('aria-valuetext', kg + ' kilograms');
+      buttons.forEach(b => { b.disabled = kg + Number(b.dataset.add) < BAR || kg + Number(b.dataset.add) > MAX; });
+      // The number keeps up with the finger; the plates follow once it slows for a moment.
+      clearTimeout(settle);
+      settle = setTimeout(() => bar.load(side, animated && !reduce), animated ? 70 : 0);
+    }
+    const pos = spring({ response: .42, onStep: x => {
+      const past = x < 0 ? x : x > WIDTH ? x - WIDTH : 0;
+      strip.style.transform = `translate3d(${(-(x - past + rubberband(past, 300))).toFixed(2)}px, 0, 0)`;
+      show(near(x));
+    } });
+    let from = 0;
+    drag(ruler, {
+      start() { touched = true; from = pos.value; pos.set(from); },
+      move(dx) { pos.set(from - dx); },
+      end(v) { pos.to(at(near(pos.value + project(-v))), -v); },
+      tap(e) { const r = ruler.getBoundingClientRect(); pos.to(at(near(pos.value + e.clientX - r.left - r.width / 2))); }
     });
-    const changeLine = (from, to) => {
-      let keep = 0; while (keep < from.length && keep < to.length && from[keep] === to[keep]) keep++;
-      const off = from.slice(keep), on = to.slice(keep);
-      if (!off.length) return 'Add ' + on.join(', ');
-      return 'Off ' + off.join(', ') + (on.length ? ' · on ' + on.join(', ') : '');
-    };
-    return {
-      async play() {
-        const my = ++token;
-        current = [20]; bar.load(current, false);
-        num.textContent = '60'; change.textContent = '20 kg each side';
-        await wait(reduce ? 200 : 600);
-        for (const s of steps) {
-          if (my !== token) return;
-          change.textContent = changeLine(current, s.side);
-          count(Number(num.textContent) || 0, s.total, 520, my);
-          bar.load(s.side);
-          current = s.side;
-          await wait(1600);
-        }
-        if (my === token) change.textContent = '60 kg each side';
-      }
-    };
-  }
-
-  /* ---------- Plateau: up, flat three times, spotted, the fix, up again ---------- */
-  function plateauPiece(box) {
-    const l1 = box.querySelector('[data-l1]'), l2 = box.querySelector('[data-l2]');
-    const host = box.querySelector('[data-dots]'), chip = box.querySelector('[data-chip]');
-    const chipText = box.querySelector('[data-chip-text]'), chipIcon = box.querySelector('[data-chip-icon]');
-    const pts = [[96,300],[184,260],[272,220],[360,180],[448,140],[536,140],[624,140],[712,100],[800,60]];
-    const dots = pts.map(([x, y], i) => { const d = el('circle', { class: 'dot', cx: x, cy: y, r: i >= 4 && i <= 6 ? 7 : 5.5 }); host.append(d); return d; });
-    const halos = [4, 5, 6].map(i => { const h = el('circle', { class: 'halo', cx: pts[i][0], cy: pts[i][1], r: 16 }); host.append(h); return h; });
-    let token = 0;
-    const setChip = up => {
-      chipText.textContent = up ? 'Go up to 82.5 kg' : 'Same 3 times in a row';
-      chipIcon.innerHTML = up ? '<path d="M12 19V5M6 11l6-6 6 6"/>' : '<path d="M6 10h12M6 14h12"/>';
-    };
-    const line = (path, on, ms) => {
-      path.style.transition = ms && !reduce ? `stroke-dashoffset ${ms}ms cubic-bezier(.45,0,.3,1)` : 'none';
-      // Hidden is a little past the path's length, with a gap longer than the path (index.html):
-      // at exactly 1 a zero-length dash sits on the line's end, and its round cap draws a dot.
-      path.style.strokeDashoffset = on ? 0 : 1.02;
-    };
-    // Resting frame before it plays: the whole story, so no-JS readers and screenshots see it.
-    line(l1, true); line(l2, true); setChip(true); chip.classList.remove('off');
-    return {
-      async play() {
-        const my = ++token;
-        line(l1, false); line(l2, false); dots.forEach(d => d.style.opacity = 0);
-        chip.classList.add('off'); setChip(false);
-        void l1.getBoundingClientRect();
-        await wait(350); if (my !== token) return;
-        line(l1, true, 1500);
-        for (let i = 0; i <= 6; i++) setTimeout(() => { if (my === token) dots[i].style.opacity = 1; }, reduce ? 0 : i * 230);
-        await wait(reduce ? 300 : 1650); if (my !== token) return;
-        chip.classList.remove('off');
-        if (!reduce) halos.forEach((h, i) => h.animate([{ opacity: .9, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.8)' }], { duration: 1000, delay: i * 100, easing: 'ease-out' }));
-        await wait(1700); if (my !== token) return;
-        chip.classList.add('off'); await wait(reduce ? 0 : 280); if (my !== token) return;
-        setChip(true); chip.classList.remove('off');
-        await wait(400); if (my !== token) return;
-        line(l2, true, 900);
-        setTimeout(() => { if (my === token) dots[7].style.opacity = 1; }, reduce ? 0 : 430);
-        setTimeout(() => { if (my === token) dots[8].style.opacity = 1; }, reduce ? 0 : 880);
-      }
-    };
-  }
-
-  /* ---------- 1RM: the estimate counts up, the working weights follow ---------- */
-  function maxPiece(card) {
-    const est = card.querySelector('[data-est]'), rows = [...card.querySelectorAll('[data-rows] li')];
-    let token = 0;
-    return {
-      async play() {
-        const my = ++token;
-        rows.forEach(r => r.classList.add('off')); est.textContent = '100.0';
-        await wait(400); if (my !== token) return;
-        await new Promise(done => {
-          if (reduce) { est.textContent = '115.1'; return done(); }
-          const t0 = performance.now();
-          const tick = now => {
-            if (my !== token) return done();
-            const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 4);
-            est.textContent = (100 + 15.1 * e).toFixed(1);
-            k < 1 ? requestAnimationFrame(tick) : done();
-          };
-          requestAnimationFrame(tick);
-        });
-        for (const r of rows) { await wait(reduce ? 0 : 180); if (my !== token) return; r.classList.remove('off'); }
-      }
-    };
-  }
-
-  /* ---------- The hold disc: press and hold to log, as in the app ---------- */
-  function holdPiece(card) {
-    const disc = card.querySelector('[data-disc]'), line = card.querySelector('[data-setline]');
-    let set = 1, timer = 0, demo = 0, busy = false, touched = false;
-    const label = () => { line.textContent = set > 3 ? 'All 3 sets done. Nice work.' : `Set ${set} of 3 · last 80 × 5`; };
-    const log = () => {
-      busy = true;
-      disc.classList.remove('holding'); disc.classList.add('logged');
-      if (touched) navigator.vibrate?.(12);
-      disc.animate?.([{ transform: 'scale(.94)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.2,.4,1)' });
-      set += 1;
-      setTimeout(() => {
-        label(); disc.classList.remove('logged'); busy = false;
-        if (set > 3) setTimeout(() => { if (set > 3 && !busy) { set = 1; label(); } }, 2200);
-      }, 850);
-    };
-    const press = () => { if (busy) return; if (set > 3) { set = 1; label(); } disc.classList.add('holding'); clearTimeout(timer); timer = setTimeout(log, 600); };
-    const release = () => { clearTimeout(timer); if (!busy) disc.classList.remove('holding'); };
-    disc.addEventListener('pointerdown', e => { touched = true; clearTimeout(demo); disc.setPointerCapture?.(e.pointerId); press(); });
-    disc.addEventListener('pointerup', release);
-    disc.addEventListener('pointercancel', release);
-    disc.addEventListener('lostpointercapture', release);
-    disc.addEventListener('contextmenu', e => e.preventDefault());
-    disc.addEventListener('keydown', e => {
-      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); touched = true; if (!busy) { if (set > 3) { set = 1; label(); } log(); } }
+    const add = d => { touched = true; pos.to(at(near(at(total + d)))); };
+    buttons.forEach(b => b.addEventListener('click', () => add(Number(b.dataset.add))));
+    ruler.addEventListener('keydown', e => {
+      const d = { ArrowRight: 2.5, ArrowUp: 2.5, ArrowLeft: -2.5, ArrowDown: -2.5, PageUp: 20, PageDown: -20, Home: -MAX, End: MAX }[e.key];
+      if (d) { e.preventDefault(); add(d); }
     });
-    disc.addEventListener('click', e => e.preventDefault());
+    show(140, false); pos.set(at(140));
+    return { play() { if (!touched) { pos.set(at(60)); pos.to(at(142.5), 900); } } }; // it answers, once
+  }
+
+  /* ---------- The set table: tick a set and the gap to last time closes, as in the app ---------- */
+  function logPiece(card) {
+    const rows = [...card.querySelectorAll('[data-set]')], gap = card.querySelector('[data-gap]'), bar = card.querySelector('[data-gapbar]');
+    const kilos = text => { const [kg, reps] = text.split('x').map(Number); return kg * reps; };
+    const goal = rows.reduce((n, r) => n + kilos(r.dataset.was), 0);
+    let touched = false;
+    function sum() {
+      const done = rows.filter(r => r.getAttribute('aria-checked') === 'true').reduce((n, r) => n + kilos(r.dataset.set), 0);
+      const left = goal - done;
+      gap.textContent = left > 0 ? left.toLocaleString('en-US') + ' kg to go' : left < 0 ? 'Beaten by ' + -left + ' kg' : 'Level with last time';
+      bar.style.transform = `scaleX(${Math.min(1, done / goal)})`;
+      card.classList.toggle('beaten', left < 0);
+    }
+    const flip = (r, on) => { r.setAttribute('aria-checked', on); sum(); };
+    rows.forEach(r => r.addEventListener('click', () => { touched = true; flip(r, r.getAttribute('aria-checked') !== 'true'); }));
+    sum();
     return {
-      // Once, to show what a hold does; never again after a visitor has tried it.
-      play() { if (touched) return; demo = setTimeout(() => { if (!touched && !busy) press(); }, reduce ? 600 : 1100); }
+      // The first two tick themselves; the rest are the visitor's.
+      async play() { for (const r of rows.slice(0, 2)) { await wait(reduce ? 500 : 950); if (touched) return; flip(r, true); } }
     };
   }
 
-  whenSeen(document.getElementById('graph'), plateauPiece(document.getElementById('graph')), .5);
-  whenSeen(document.getElementById('t-plates'), platesPiece(document.getElementById('t-plates')));
-  whenSeen(document.getElementById('t-max'), maxPiece(document.getElementById('t-max')));
-  whenSeen(document.getElementById('t-hold'), holdPiece(document.getElementById('t-hold')), .6);
+  /* ---------- Tones: a radio group, by tap or arrow keys ---------- */
+  const picks = [...document.querySelectorAll('[data-pick]')], shots = [...document.querySelectorAll('[data-shot]')], tintLayers = [...document.querySelectorAll('[data-tint]')];
+  const toneName = document.querySelector('[data-tone-name]');
+  function pick(b) {
+    const tone = b.dataset.pick;
+    picks.forEach(p => { p.setAttribute('aria-checked', p === b); p.tabIndex = p === b ? 0 : -1; });
+    shots.forEach(s => s.classList.toggle('on', s.dataset.shot === tone));
+    tintLayers.forEach(t => t.classList.toggle('on', t.dataset.tint === tone));
+    toneName.textContent = b.getAttribute('aria-label');
+  }
+  picks.forEach((b, i) => {
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = picks[(i + d + picks.length) % picks.length]; n.focus(); pick(n);
+    });
+  });
+
+  /* ---------- Mind: the film runs only while it is on screen, and not under Reduce Motion ---------- */
+  const film = document.getElementById('breathe');
+  let filmSeen = false;
+  const runFilm = () => { filmSeen && !reduce ? film.play().catch(() => {}) : film.pause(); };
+  new IntersectionObserver(([e]) => { filmSeen = e.isIntersecting; runFilm(); }, { threshold: .25 }).observe(film);
+  reduceQuery.addEventListener?.('change', runFilm);
+
+  /* ---------- The gallery's two buttons ---------- */
+  const gallery = document.getElementById('gallery');
+  const prev = document.querySelector('[data-prev]'), nextB = document.querySelector('[data-next]');
+  const move = d => gallery.scrollBy({ left: d * (gallery.children[1].offsetLeft - gallery.children[0].offsetLeft), behavior: reduce ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => move(-1));
+  nextB.addEventListener('click', () => move(1));
+  const ends = () => { prev.disabled = gallery.scrollLeft < 8; nextB.disabled = gallery.scrollLeft > gallery.scrollWidth - gallery.clientWidth - 8; };
+  gallery.addEventListener('scroll', ends, { passive: true });
+
+  /* ---------- Percent: the weights are the app's own, for a max of 143.9 kg ----------
+     PercentOfMax rounds up to what the bar can hold; the four formulas (OneRepMax) say what a
+     set of five at that weight would take, and past 2.5 % over the max the app speaks up. */
+  (() => {
+    const box = document.getElementById('t-percent'), chart = box.querySelector('[data-ladder]');
+    const pct = box.querySelector('[data-pct]'), kg = box.querySelector('[data-kg]'), why = box.querySelector('[data-why]');
+    const LOADS = { 50: 72.5, 55: 80, 60: 86.5, 65: 94, 70: 101.5, 75: 108, 80: 115.5, 85: 122.5, 90: 130, 95: 137.5, 100: 143 };
+    const MAX = 143.9, REPS = 5;
+    const takes = w => (w * (1 + REPS / 30) + w / (1.0278 - .0278 * REPS) + 100 * w / (101.3 - 2.67123 * REPS) + w * REPS ** .1) / 4;
+    const steps = Object.keys(LOADS).map(Number);
+    const cols = steps.map(p => { const d = document.createElement('div'); d.innerHTML = `<i style="--h:${(p - 32) / 68 * 100}%"></i><span class="num">${p}</span>`; chart.append(d); return d; });
+    let now = -1;
+    function show(i) {
+      i = Math.min(steps.length - 1, Math.max(0, i));
+      if (i === now) return;
+      cols[now]?.classList.remove('on'); cols[i].classList.add('on'); now = i;
+      const p = steps[i], w = LOADS[p], need = takes(w), hot = need > MAX * 1.025;
+      pct.textContent = p; kg.textContent = w; box.classList.toggle('hot', hot);
+      if (hot) why.textContent = `${w} kg × ${REPS} takes a max of about ${need.toFixed(1)} kg, more than your ${MAX} kg.`;
+      chart.setAttribute('aria-valuenow', p); chart.setAttribute('aria-valuetext', `${p} percent, ${w} kilograms${hot ? '. This set might be too heavy' : ''}`);
+    }
+    const under = x => { const r = chart.getBoundingClientRect(); return Math.floor((x - r.left) / r.width * steps.length); };
+    drag(chart, { move: (dx, e) => show(under(e.clientX)), tap: e => show(under(e.clientX)) });
+    chart.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(under(e.clientX)); });
+    chart.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -99, End: 99 }[e.key]; if (d) { e.preventDefault(); show(now + d); } });
+    show(6);
+  })();
+
+  /* ---------- A closer look ---------- */
+  (() => {
+    const viewer = document.getElementById('viewer'), chips = [...viewer.querySelectorAll('.chip')], views = [...viewer.querySelectorAll('.views img')];
+    chips.forEach((chip, i) => chip.querySelector('button').addEventListener('click', () => {
+      chips.forEach((c, k) => { c.classList.toggle('on', k === i); c.querySelector('button').setAttribute('aria-expanded', k === i); });
+      views.forEach((v, k) => v.classList.toggle('on', k === i));
+    }));
+    // The other pictures arrive just before they can be asked for.
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); views.forEach(v => { v.loading = 'eager'; }); } }, { rootMargin: '600px' }).observe(viewer);
+  })();
+
+  /* ---------- December's plate: 60 renders of half a turn; both faces are the same ----------
+     Unpacked off the main thread before they are needed, so that turning it is only ever a copy,
+     and given back once the plate is far away. */
+  (() => {
+    const node = document.getElementById('spin'), canvas = node.querySelector('canvas'), ctx = canvas.getContext('2d');
+    // It rests a little turned, so that its depth shows.
+    const N = 60, HALF = 180, REST = 24, SIZE = innerWidth < 735 ? 720 : 900;
+    canvas.width = canvas.height = SIZE;
+    let frames = [], drawn = -1, want = 0, seen = false, near = false, touched = false, entered = false;
+    function draw(angle) {
+      const i = want = ((Math.round(angle / HALF * N) % N) + N) % N;
+      if (i === drawn || !frames[i]) return;
+      drawn = i; ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(frames[i], 0, 0, SIZE, SIZE);
+    }
+    const turn = spring({ response: .9, damping: .86, onStep: draw });
+    async function load(i) {
+      const src = `img/month/${SIZE}/${String(i).padStart(2, '0')}.webp`;
+      try { return await createImageBitmap(await (await fetch(src)).blob()); }
+      catch { const m = new Image(); m.src = src; await m.decode(); return m; }
+    }
+    async function fill() {
+      const first = REST / HALF * N, order = [first, ...Array.from({ length: N }, (_, i) => (first + i + 1) % N).slice(0, N - 1)];
+      const worker = async () => { while (near && order.length) { const i = order.shift(); if (!frames[i]) { const f = await load(i).catch(() => null); if (near) { frames[i] = f; if (i === want) { drawn = -1; draw(turn.value); } } else f?.close?.(); } } };
+      await Promise.all([worker(), worker(), worker()]);
+      enter();
+    }
+    // It turns in once, when both the pictures and the reader are there.
+    function enter() { if (seen && near && !touched && !entered && frames.filter(Boolean).length === N) { entered = true; if (!reduce) turn.to(REST + HALF * 2); } }
+    turn.set(REST);
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === near) return;
+      near = e.isIntersecting;
+      if (near) fill(); else { frames.forEach(f => f?.close?.()); frames = []; }
+    }, { rootMargin: '1400px' }).observe(node);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); seen = true; enter(); } }, { threshold: .6 }).observe(node);
+    let from = 0; const RATE = .42; // degrees to a pixel
+    drag(node, {
+      start() { touched = true; from = turn.value; turn.set(from); },
+      move(dx) { turn.set(from + dx * RATE); },
+      end(v) { v *= RATE; turn.to(Math.round((turn.value + project(v, .996) - REST) / HALF) * HALF + REST, v); },
+      tap() { turn.to(Math.round((turn.value - REST) / HALF) * HALF + HALF + REST); }
+    });
+  })();
+
+  whenSeen(document.querySelector('.dial'), platesPiece(document.getElementById('t-plates')), .8);
+  whenSeen(document.getElementById('t-log'), logPiece(document.getElementById('t-log')), .6);
 })();

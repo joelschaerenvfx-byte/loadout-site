@@ -1,5 +1,6 @@
 /* The pages an account email's button opens (confirm/, reset/). Iron, the app's look:
    Apple's grouped greys, a white card, one graphite capsule key (black in light, white in dark). */
+@import url("../fonts/inter.css");
 :root {
   --ink: #F2F2F7; --slab: #FFFFFF; --line: rgba(60, 60, 67, .29);
   --chalk: #000000; --dust: rgba(60, 60, 67, .6);
@@ -17,7 +18,7 @@
 html, body { height: 100%; }
 body {
   margin: 0; background: var(--ink); color: var(--chalk);
-  font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  font: 17px/1.47 -apple-system, BlinkMacSystemFont, "Inter Variable", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
   display: flex; flex-direction: column; align-items: center;
   padding: max(48px, 10vh) 16px 32px;
@@ -32,7 +33,7 @@ main {
 .mark .tick { fill: none; stroke: var(--slab); }
 h1 {
   margin: 0 0 10px;
-  font: 700 28px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  font: 700 28px/1.2 -apple-system, BlinkMacSystemFont, "Inter Variable", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
   letter-spacing: .01em;
 }
 p { margin: 0 0 28px; color: var(--dust); }

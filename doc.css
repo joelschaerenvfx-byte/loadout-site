@@ -2,6 +2,7 @@
    the same translucent local nav and grey footer, white page, one 692 px reading column,
    SF Display headings at weight 600, Apple's link blue in running text, grey tiles only for
    the summary and the contact box. */
+@import url("fonts/inter.css");
 :root {
   --page: #FFFFFF; --tile: #F5F5F7;
   --text: #1D1D1F; --text2: #6E6E73; --text3: #86868B;
@@ -9,7 +10,7 @@
   --signal: #1D1D1F; --on-signal: #FFFFFF;
   --nav: rgba(255, 255, 255, .72); --nav-line: rgba(0, 0, 0, .12);
   --gutter: max(22px, env(safe-area-inset-left));
-  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "Inter Variable", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -25,7 +26,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
 body {
   margin: 0; background: var(--page); color: var(--text);
-  font: 400 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
+  font: 400 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "Inter Variable", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
   letter-spacing: -.022em; -webkit-font-smoothing: antialiased; hyphens: manual;
 }
 body:lang(zh-Hans) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; letter-spacing: 0; }

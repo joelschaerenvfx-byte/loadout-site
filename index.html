@@ -2,671 +2,322 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LoadOut Lifting</title>
-<meta name="description" content="LoadOut Lifting is a strength coach for lifters who run their own plan. It spots a stalled lift, suggests one change that fits and checks two weeks later if it worked. Plates, maxes and a workout log built for barbell lifters.">
+<meta name="description" content="Your whole training in one iPhone app: a workout log, plates for every bar, percentages and maxes, progress, clocks and cardio, and a Mind tab. For lifters who run their own plan.">
 <meta property="og:title" content="LoadOut Lifting">
-<meta property="og:description" content="Break plateaus, load the bar. A strength coach for lifters who run their own plan.">
+<meta property="og:description" content="Your whole training. One app. Log, plates, max, progress and mind, for lifters who run their own plan.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://loadoutlifting.ch/">
-<meta property="og:image" content="https://loadoutlifting.ch/img/plateau.jpg">
+<meta property="og:image" content="https://loadoutlifting.ch/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="auth/mark-light.png">
 <link rel="apple-touch-icon" href="auth/mark-light.png">
-<style>
-/* A product page in the manner of apple.com: white and light-grey bands, one black band for
-   the feature that matters most, big type, real product shots, no coloured boxes. The one
-   accent is the app's graphite (black in light, white in dark). */
-:root {
-  --page: #FFFFFF; --band: #F5F5F7; --tile: #FFFFFF;
-  --text: #1D1D1F; --text2: #6E6E73; --text3: #86868B;
-  --line: #D2D2D7; --signal: #1D1D1F; --on-signal: #FFFFFF;
-  --nav: rgba(255, 255, 255, .72);
-  --gutter: max(22px, env(safe-area-inset-left));
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #000000; --band: #0B0B0C; --tile: #1C1C1E;
-    --text: #F5F5F7; --text2: #A1A1A6; --text3: #86868B;
-    --line: #424245; --signal: #F5F5F7; --on-signal: #000000;
-    --nav: rgba(22, 22, 23, .72);
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--page); color: var(--text);
-  font: 400 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", Arial, sans-serif;
-  letter-spacing: -.022em; -webkit-font-smoothing: antialiased; overflow-x: clip;
-}
-a { color: inherit; }
-img { display: block; max-width: 100%; }
-.wrap { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 var(--gutter); }
-.num { font-variant-numeric: tabular-nums; }
-.display { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
-
-/* Local nav: translucent, the page scrolls under it. */
-.localnav {
-  position: sticky; top: 0; z-index: 50; background: var(--nav);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid transparent; transition: border-color .3s;
-}
-.localnav.stuck { border-bottom-color: rgba(0, 0, 0, .12); }
-@media (prefers-color-scheme: dark) { .localnav.stuck { border-bottom-color: rgba(255, 255, 255, .1); } }
-.localnav.on-dark { background: rgba(22, 22, 23, .72); color: #F5F5F7; border-bottom-color: rgba(255, 255, 255, .1); }
-.localnav.on-dark .pill-sm { background: #F5F5F7; color: #1D1D1F !important; }
-.localnav .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
-.localnav .name { font: 600 1.3125rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; text-decoration: none; }
-.localnav nav { display: flex; align-items: center; gap: 24px; font-size: .75rem; letter-spacing: -.01em; }
-.localnav nav a { text-decoration: none; opacity: .8; }
-.localnav nav a:hover { opacity: 1; }
-.pill-sm {
-  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 980px;
-  background: var(--signal); color: var(--on-signal) !important; opacity: 1 !important;
-  font-size: .75rem; font-weight: 400;
-}
-/* On a phone the page's own sections leave the bar; the Plateau Checker stays, as the one
-   other place to go. Only the narrowest screens have no room for it beside the name. */
-@media (max-width: 640px) { .localnav nav .wide { display: none; } .localnav nav { gap: 14px; } .localnav .name { font-size: 1.1875rem; } }
-@media (max-width: 374px) { .localnav .name { font-size: 1.0625rem; } }
-@media (max-width: 355px) { .localnav nav .tool { display: none; } }
-
-/* Buttons */
-.pill {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 11px 22px; border-radius: 980px;
-  background: var(--signal); color: var(--on-signal);
-  font-size: 1.0625rem; font-weight: 400; letter-spacing: -.022em; text-decoration: none; border: 0;
-  transition: transform .1s ease-out, opacity .2s;
-}
-a.pill:active { transform: scale(.97); }
-.pill.quiet { background: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
-
-/* Hero */
-/* Clipped, not scrollable: `clip` keeps these from becoming scroll containers, so the stage's
-   view timeline below follows the page's own scrolling. */
-.hero { text-align: center; padding: 76px 0 0; overflow: hidden; overflow: clip; }
-.stage { overflow: hidden; overflow: clip; } /* the shots are cut by the black band below, as a product shot is */
-.hero .icon { width: 72px; height: 72px; margin: 0 auto 18px; }
-.hero .eyebrow { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; margin: 0; }
-.hero h1 {
-  font: 600 clamp(3rem, 8.4vw, 5rem)/1.05 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-  letter-spacing: -.015em; margin: 10px 0 0;
-}
-.hero .intro {
-  font-size: clamp(1.1875rem, 2.2vw, 1.5rem); line-height: 1.33; letter-spacing: .009em;
-  color: var(--text2); max-width: 34ch; margin: 22px auto 0; font-weight: 500;
-}
-.hero .ctas { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 32px; }
-.hero .ctas small { font-size: .875rem; color: var(--text3); letter-spacing: -.016em; }
-
-.stage { position: relative; height: clamp(440px, 64vw, 720px); margin-top: 32px; }
-.stage .phone { position: absolute; left: 50%; top: 32px; will-change: transform, translate; }
-.stage .center { width: clamp(240px, 30vw, 330px); transform: translateX(-50%); z-index: 2; }
-.stage .side { width: clamp(200px, 25vw, 280px); z-index: 1; top: calc(32px + 8%); }
-.stage .left  { transform: translateX(calc(-50% - 78%)); }
-.stage .right { transform: translateX(calc(-50% + 78%)); }
-@media (max-width: 640px) {
-  .stage { height: 520px; }
-  .stage .center { width: 250px; }
-  .stage .side { width: 200px; }
-  .stage .left  { transform: translateX(calc(-50% - 62%)); }
-  .stage .right { transform: translateX(calc(-50% + 62%)); }
-}
-
-/* The side phones open out as the page scrolls. The browser ties this to the scroll position
-   itself, so the phones move in the same frame as the page instead of a step behind a script;
-   home.js does it by hand only where scroll timelines are missing. */
-.stage .left   { --dx: -36px; --dy: 18px; }
-.stage .center { --dx: 0px;   --dy: -24px; }
-.stage .right  { --dx: 36px;  --dy: 18px; }
-@keyframes open-out { to { translate: var(--dx) var(--dy); } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .stage { view-timeline: --stage block; }
-    .stage .phone { animation: open-out linear both; animation-timeline: --stage; animation-range: entry 0% exit 50%; }
-  }
-}
-
-/* Phone: the real screenshots in a titanium-dark frame with the island. Measured in the
-   capture's own pixels: a 1320 × 2868 screen inside a 42 px bezel. */
-.phone {
-  position: relative; aspect-ratio: 1404 / 2952; border-radius: 14.7% / 7%;
-  background: linear-gradient(150deg, #5A5A5E 0%, #232325 14%, #0C0C0D 50%, #1A1A1C 86%, #48484B 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 50px 90px -40px rgba(0, 0, 0, .5);
-}
-.phone .screen {
-  position: absolute; inset: 1.42% 2.99%; border-radius: 12.5% / 5.75%;
-  overflow: hidden; background: #F2F2F7;
-}
-.phone .screen img { width: 100%; height: 100%; object-fit: cover; }
-.phone .screen::after {
-  content: ""; position: absolute; top: 1.15%; left: 50%; transform: translateX(-50%);
-  width: 28.6%; aspect-ratio: 126 / 37; border-radius: 99px; background: #000;
-}
-
-/* Bands */
-.band { padding: 140px 0; }
-.band.grey { background: var(--band); }
-.band.black { background: #000; color: #F5F5F7; }
-.kicker { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; color: var(--text2); margin: 0 0 12px; }
-.band.black .kicker { color: #86868B; }
-h2 {
-  font: 600 clamp(2.5rem, 6vw, 3.5rem)/1.07 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-  letter-spacing: -.005em; margin: 0; max-width: 18ch;
-}
-h2 .soft { color: var(--text3); }
-.centered { text-align: center; }
-.centered h2, .centered .lede { margin-left: auto; margin-right: auto; }
-.lede { font-size: clamp(1.1875rem, 2vw, 1.3125rem); line-height: 1.38; letter-spacing: .011em; color: var(--text2); max-width: 40ch; margin: 22px 0 0; }
-.band.black .lede { color: #A1A1A6; }
-
-/* The plateau, drawn large on black */
-.graph { position: relative; max-width: 820px; margin: 80px auto 0; }
-.graph svg { width: 100%; height: auto; overflow: visible; display: block; }
-.graph .line { fill: none; stroke: #F5F5F7; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
-.graph .gridl { stroke: rgba(255, 255, 255, .14); stroke-width: 1; }
-.graph .dot { fill: #F5F5F7; transition: opacity .25s ease; }
-.graph .halo { fill: none; stroke: #F5F5F7; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.graph text { fill: #86868B; font: 500 13px -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -.01em; }
-.callout {
-  position: absolute; left: 76.1%; top: 4%; transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  height: 44px; padding: 0 18px 0 14px; border-radius: 980px;
-  background: #F5F5F7; color: #1D1D1F; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em;
-  transition: opacity .3s ease, transform .5s cubic-bezier(.3, 1.2, .4, 1);
-}
-.callout svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.callout.off { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.92); }
-.replay {
-  position: absolute; right: 0; bottom: -56px; width: 36px; height: 36px; border-radius: 50%; border: 0;
-  background: rgba(255, 255, 255, .12); color: #F5F5F7; cursor: pointer; display: grid; place-items: center;
-  transition: background .2s, transform .1s ease-out;
-}
-.replay:hover { background: rgba(255, 255, 255, .2); }
-.replay:active { transform: scale(.94); }
-.replay svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.replay.dark { background: rgba(0, 0, 0, .06); color: var(--text); }
-@media (prefers-color-scheme: dark) { .replay.dark { background: rgba(255, 255, 255, .1); } }
-
-.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 96px; }
-.three h3 { font: 600 1.3125rem/1.19 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .011em; margin: 0 0 8px; }
-.three p { margin: 0; color: #A1A1A6; }
-.three b { color: #F5F5F7; font-weight: 600; }
-/* The way into the Plateau Checker, from the band that explains what it does. */
-.tryit { text-align: center; margin-top: 96px; }
-.tryit p { color: #A1A1A6; font-size: clamp(1.1875rem, 2vw, 1.3125rem); line-height: 1.38; letter-spacing: .011em; max-width: 34ch; margin: 0 auto 26px; }
-.band.black .pill { background: #F5F5F7; color: #1D1D1F; }
-
-/* Tiles: white on light grey, the way apple.com sets its highlights. */
-.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 64px; }
-.tile {
-  background: var(--tile); border-radius: 28px; padding: 48px 48px 0; overflow: hidden;
-  display: flex; flex-direction: column; position: relative; min-height: 520px;
-}
-.t-plates { grid-column: span 4; }
-.t-max { grid-column: span 2; }
-.t-hold { grid-column: span 3; }
-.t-auto { grid-column: span 3; }
-.t-small { grid-column: span 2; min-height: 0; padding-bottom: 48px; }
-.tile h3 { font: 600 clamp(1.5rem, 2.6vw, 1.75rem)/1.14 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .007em; margin: 0; max-width: 18ch; }
-.tile h3 .soft { color: var(--text3); }
-.tile p.copy { margin: 10px 0 0; color: var(--text2); max-width: 36ch; }
-.tile .art { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px 0 48px; }
-
-.target { display: flex; align-items: baseline; gap: 8px; }
-.target .big { font: 700 clamp(4.5rem, 9vw, 6.5rem)/.9 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.045em; }
-.target .unit { font-size: 1.75rem; font-weight: 600; color: var(--text2); }
-.change { font-size: 1.0625rem; color: var(--text2); margin: 12px 0 0; min-height: 1.47em; }
-.t-plates h3 { max-width: 24ch; }
-.t-plates .readout { margin-top: 36px; }
-/* The bar, from the app's studio renders, run edge to edge of the tile. */
-.barphoto { position: relative; height: 300px; margin: 12px -48px 0; overflow: hidden; }
-.barphoto > *, .barphoto .plate, .barphoto .contact { position: absolute; left: 0; top: 0; pointer-events: none; }
-.barphoto img { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
-.barphoto .plate { transform-origin: 50% 50%; }
-.barphoto .rim {
-  position: absolute; left: 50%; top: 50%; display: flex; align-items: baseline; justify-content: center;
-  white-space: nowrap; transform: translate(-50%, -50%) rotate(-90deg);
-  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 600; letter-spacing: 0; transition: opacity .15s;
-}
-.barphoto .rim small { font-weight: 700; opacity: .82; margin-left: .12em; }
-.barphoto .pool { border-radius: 50%; background: rgba(0, 0, 0, .32); }
-.barphoto .contact { border-radius: 99px; background: rgba(0, 0, 0, .55); }
-.replay.corner { position: absolute; right: 24px; bottom: 24px; }
-
-.est { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 18px; }
-.est .big { font: 700 clamp(3.75rem, 6vw, 4.5rem)/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.045em; }
-.est .unit { font-size: 1.375rem; font-weight: 600; color: var(--text2); }
-.from { color: var(--text2); }
-.rows { margin: 0; padding: 0; list-style: none; }
-.rows li {
-  display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line);
-  transition: opacity .35s ease, transform .5s cubic-bezier(.25, 1, .4, 1);
-}
-.rows li span { color: var(--text2); }
-.rows li b { font-weight: 600; }
-.rows li.off { opacity: 0; transform: translateY(10px); }
-
-.t-hold .art { align-items: center; text-align: center; }
-.lift { color: var(--text2); margin-bottom: 20px; }
-.disc {
-  position: relative; width: 220px; height: 220px; border: 0; padding: 0; border-radius: 50%;
-  background: none; color: var(--on-signal); cursor: pointer; touch-action: none;
-  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
-  transition: transform .5s cubic-bezier(.3, 1.4, .4, 1);
-}
-.disc:active, .disc.holding { transform: scale(.96); transition-duration: .12s; }
-.disc:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; }
-.disc svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.disc .track { fill: none; stroke: var(--line); stroke-width: 6; }
-.disc .fill { fill: none; stroke: var(--signal); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset .25s ease-out, opacity 0s .25s; }
-.disc.holding .fill { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .6s linear, opacity 0s; }
-.disc.logged .fill { stroke-dashoffset: 0; opacity: 1; transition: none; }
-.disc .face {
-  position: absolute; inset: 16px; border-radius: 50%; background: var(--signal);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-}
-.disc .face::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .35; }
-.disc .w { font: 700 4.25rem/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.045em; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.3, .4, 1); }
-.disc .r { font-size: .9375rem; opacity: .7; margin-top: 4px; transition: opacity .2s; }
-.disc .tick { position: absolute; width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .45s cubic-bezier(.3, 1.5, .4, 1); }
-.disc.logged .w, .disc.logged .r { opacity: 0; }
-.disc.logged .w { transform: scale(.8); }
-.disc.logged .tick { opacity: 1; transform: none; }
-.setline { margin-top: 20px; color: var(--text2); min-height: 1.47em; }
-
-.t-auto .art { justify-content: flex-end; padding-bottom: 44px; }
-.step-up { display: flex; align-items: flex-end; gap: 14px; height: 210px; }
-.step-up div { flex: 1; border-radius: 10px; background: var(--band); position: relative; }
-@media (prefers-color-scheme: dark) { .step-up div { background: #2C2C2E; } }
-.step-up div.next { background: var(--signal); }
-.step-up span { position: absolute; top: -28px; left: 0; right: 0; text-align: center; font-size: .9375rem; font-weight: 600; color: var(--text2); }
-.step-up div.next span { color: var(--text); }
-.step-keys { display: flex; gap: 14px; margin-top: 12px; }
-.step-keys span { flex: 1; text-align: center; font-size: .875rem; color: var(--text2); letter-spacing: -.01em; white-space: nowrap; }
-.step-keys span:last-child { color: var(--text); font-weight: 600; }
-.huge { font: 700 clamp(4rem, 8vw, 5.5rem)/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.04em; margin: 0 0 26px; }
-
-.t-small .glyph { width: 44px; height: 44px; margin-bottom: 20px; fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.t-small .glyph .dot { fill: var(--text); stroke: none; }
-.t-small .glyph .cut { stroke: var(--tile); stroke-width: 4.6; }
-
-/* Feature grid: an icon, a line of title, a line of text. */
-.features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 56px 40px; margin-top: 64px; }
-.features svg { width: 40px; height: 40px; fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 14px; }
-.features h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em; margin: 0 0 4px; }
-.features p { margin: 0; color: var(--text2); font-size: 1rem; }
-
-/* Pricing: two plans, then what every plan includes, in two columns of type, no boxes. */
-.plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; margin: 64px auto 0; max-width: 560px; text-align: center; }
-.plans h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.022em; margin: 0 0 10px; color: var(--text2); }
-.plans .price { font: 600 2.5rem/1.05 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.01em; margin: 0; }
-.plans .per { color: var(--text2); margin: 6px 0 0; }
-.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64px; margin: 64px auto 0; max-width: 820px; text-align: center; }
-.compare h3 { font: 600 2rem/1.12 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: .004em; margin: 0; }
-.compare .sub { color: var(--text2); margin: 6px 0 24px; }
-.compare ul { list-style: none; margin: 0; padding: 0; }
-.compare li { padding: 16px 0; border-top: 1px solid var(--line); }
-.fineprint { text-align: center; color: var(--text3); font-size: .8125rem; max-width: 62ch; margin: 40px auto 0; letter-spacing: -.01em; }
-
-.closing { text-align: center; padding: 140px 0 120px; }
-.closing img { width: 120px; height: 120px; margin: 0 auto 26px; }
-.closing h2 { max-width: none; }
-.closing p { color: var(--text2); font-size: 1.3125rem; letter-spacing: .011em; margin: 14px 0 32px; }
-.closing .row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
-
-footer { background: var(--band); color: var(--text3); font-size: .75rem; line-height: 1.33; letter-spacing: -.01em; padding: 20px 0 32px; }
-footer .wrap > * { border-top: 1px solid var(--line); padding-top: 14px; }
-footer .links { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0 0 8px; padding: 0; border: 0; }
-footer .links a { text-decoration: none; color: var(--text2); padding: 0 10px; border-left: 1px solid var(--line); }
-footer .links a:first-child { padding-left: 0; border-left: 0; }
-footer .links a:hover { text-decoration: underline; }
-footer p { margin: 0; border: 0; padding: 0; }
-
-/* Things settle in as they arrive: a short rise, no bounce. */
-.rise { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1); }
-.rise.in { opacity: 1; transform: none; }
-@media (scripting: none) { .rise { opacity: 1; transform: none; } }
-
-/* Mind: one slow breath, four seconds in and six out, the way the app paces it. */
-.breath { width: min(320px, 70vw); margin: 72px auto 0; }
-.breath .orb { width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle closest-side at 50% 44%, #C2D6E6 0%, #7C9CB6 30%, #2C4A63 66%, rgba(44, 74, 99, 0) 100%); transform: scale(.72); }
-.breath .word { position: relative; height: 1.5em; margin: -8px 0 0; text-align: center; font: 400 1.3125rem/1.5 "New York", ui-serif, Georgia, serif; letter-spacing: .02em; color: #A1A1A6; }
-.breath .word span { position: absolute; inset: 0; }
-.breath .word .out { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .breath .orb { animation: breathe 10s cubic-bezier(.45, 0, .55, 1) infinite; }
-  .breath .word .in { animation: word-in 10s ease infinite; }
-  .breath .word .out { animation: word-out 10s ease infinite; }
-}
-@keyframes breathe { 0%, 100% { transform: scale(.72); } 40% { transform: scale(1); } }
-@keyframes word-in { 0%, 34% { opacity: 1; } 40%, 96% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes word-out { 0%, 36% { opacity: 0; } 42%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.mind-note { margin: 72px auto 0; text-align: center; color: #86868B; font-size: .9375rem; max-width: 48ch; }
-
-@media (max-width: 900px) {
-  .band { padding: 88px 0; }
-  .tiles { grid-template-columns: 1fr 1fr; }
-  .t-plates, .t-max, .t-hold, .t-auto { grid-column: span 2; }
-  .t-small { grid-column: span 1; }
-  .features { grid-template-columns: 1fr 1fr; }
-  .three { grid-template-columns: 1fr; gap: 36px; margin-top: 96px; }
-  .callout { font-size: .9375rem; height: 38px; }
-}
-@media (max-width: 640px) {
-  .tile { padding: 32px 28px 0; min-height: 0; border-radius: 24px; }
-  .tile .art { padding-bottom: 36px; }
-  .t-small { grid-column: span 2; padding-bottom: 36px; }
-  .barphoto { height: 220px; margin: 8px -28px 0; }
-  .features { grid-template-columns: 1fr; gap: 40px; }
-  .compare { grid-template-columns: 1fr; gap: 56px; }
-  .plans { grid-template-columns: 1fr; gap: 36px; }
-  .graph { margin-top: 56px; }
-  .graph text { font-size: 28px; }
-  .callout { top: -10%; left: 50%; }
-  .step-keys span { font-size: .8125rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rise { transform: none; transition: opacity .4s ease; }
-  .callout, .rows li, .disc, .disc .w, .disc .tick { transition-property: opacity; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .localnav { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-@media (prefers-contrast: more) {
-  :root { --text2: #3A3A3C; --text3: #48484A; --line: #8E8E93; }
-}
-/* Continuous corners, the way iOS draws them: a superellipse that eases into the edge
-   instead of a circular arc that meets it with a kink. Apple's corner reaches about 1.53x
-   its radius along each edge, so the radius grows by that and the curve tightens to keep
-   the same weight. Browsers without corner-shape keep the round corners above. */
-@supports (corner-shape: superellipse(2)) {
-  .tile { border-radius: 43px; corner-shape: superellipse(1.7); }
-  .step-up div { border-radius: 15px; corner-shape: superellipse(1.7); }
-  .phone { border-radius: 22.5% / 10.7%; corner-shape: superellipse(1.7); }
-  .phone .screen { border-radius: 19.1% / 8.8%; corner-shape: superellipse(1.7); }
-  @media (max-width: 640px) { .tile { border-radius: 37px; } }
-}
-</style>
+<link rel="stylesheet" href="home.css?v=5">
 </head>
 <body>
 
-<header class="localnav" id="localnav">
+<header class="localnav on-dark" id="localnav">
   <div class="wrap">
     <a class="name" href="#top">LoadOut Lifting</a>
     <nav aria-label="Page">
-      <a class="wide" href="#plateau">Plateaus</a>
-      <a class="wide" href="#highlights">Highlights</a>
+      <a class="wide" href="#train">Train</a>
+      <a class="wide" href="#plan">Plan</a>
+      <a class="wide" href="#progress">Progress</a>
+      <a class="wide" href="#mind">Mind</a>
       <a class="wide" href="#pricing">Pricing</a>
       <a class="tool" href="plateau-checker.html">Plateau Checker</a>
-      <a class="pill-sm" href="support.html">Support</a>
+      <a class="wide" href="support.html">Support</a>
+      <a class="pill-sm" href="https://www.instagram.com/loadout.lifting/" rel="noopener">Follow</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap">
-    <picture>
-      <source srcset="auth/mark-dark.png" media="(prefers-color-scheme: dark)">
-      <img class="icon" src="auth/mark-light.png" alt="" width="72" height="72">
+<section class="hero" id="hero" data-dark aria-labelledby="hero-title">
+  <div class="pin">
+    <picture class="still">
+      <source srcset="img/opening/tall-end.webp" media="(max-aspect-ratio: 1/1)" width="1296" height="2304">
+      <img src="img/opening/wide-end.webp" width="2400" height="1350" alt="The end of a loaded barbell in studio light: red, blue, yellow and green rubber plates, then white, black and steel." fetchpriority="high">
     </picture>
-    <p class="eyebrow">LoadOut Lifting</p>
-    <h1 id="hero-title">Break plateaus.<br>Load the bar.</h1>
-    <p class="intro">A strength coach for lifters who run their own plan. It keeps your plan yours, and steps in when a lift stops moving.</p>
-    <div class="ctas">
-      <span class="pill">Coming soon to the App Store</span>
-      <small>For iPhone</small>
+    <video id="opening" width="1600" height="900" muted playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
+    <div class="title">
+      <h1 id="hero-title">Your whole training.<br>One app.</h1>
+      <p class="intro">Log, plates, max, progress and mind. For lifters who run their own plan.</p>
+      <div class="ctas">
+        <a class="pill" href="https://www.instagram.com/loadout.lifting/" rel="noopener">Follow the launch</a>
+        <span class="when">Coming soon to the App Store</span>
+      </div>
     </div>
-  </div>
-  <div class="stage" id="stage">
-    <div class="phone side left" data-par="-1"><div class="screen"><img src="img/hold.jpg" width="660" height="1434" alt="LoadOut during a workout: the next set of bench press, 80 kilograms for 5 reps, on a big round button you hold to log it."></div></div>
-    <div class="phone center" data-par="0"><div class="screen"><img src="img/plateau.jpg" width="660" height="1434" alt="LoadOut spotting a plateau: bench press at 80 kilograms for 5 reps three times in a row, with ways to move it on, like going up to 82.5 kilograms."></div></div>
-    <div class="phone side right" data-par="1"><div class="screen"><img src="img/plates.jpg" width="660" height="1434" alt="LoadOut's plate calculator: 140 kilograms on a 20 kilogram bar, two red 25 kilogram plates and a green 10 on each side."></div></div>
+    <button class="replay again" type="button" data-again aria-label="Play the film again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
   </div>
 </section>
 
-<section class="band black" id="plateau" aria-labelledby="plateau-title">
+<section class="statement" data-dark aria-label="What LoadOut does">
+  <div class="wrap"><p data-words>Plan the week. Load the bar. Log the set. Rest. Watch it add up. Then switch off.</p></div>
+</section>
+
+<section class="band train" id="train" data-dark aria-labelledby="train-title">
+  <div class="wrap split">
+    <div class="rise">
+      <h2 id="train-title">Last time, beside this&nbsp;time.</h2>
+      <p class="lede">Every set opens with what you did before. <b>Beat it by one rep</b> and the gap to your last session is gone.</p>
+    </div>
+    <div class="log rise" id="t-log">
+      <div class="versus num"><span>vs last time</span><b data-gap aria-live="polite">2,250 kg to go</b><i><u data-gapbar></u></i></div>
+      <div class="who"><b>Back Squat</b><span>High Bar</span></div>
+      <div class="cols" aria-hidden="true"><span>Set</span><span class="last">Last</span><span>kg</span><span>Reps</span><span></span></div>
+      <ul class="num">
+        <li><button type="button" role="checkbox" aria-checked="false" data-set="75x5" data-was="75x5" aria-label="Warm-up: 75 kilograms for 5 reps, last time 75 for 5"><span class="n w">W</span><span class="last">75 × 5</span><span class="cell">75</span><span class="cell">5</span><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span></button></li>
+        <li><button type="button" role="checkbox" aria-checked="false" data-set="125x5" data-was="125x5" aria-label="Set 1: 125 kilograms for 5 reps, last time 125 for 5"><span class="n">1</span><span class="last">125 × 5</span><span class="cell">125</span><span class="cell">5</span><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span></button></li>
+        <li><button type="button" role="checkbox" aria-checked="false" data-set="125x5" data-was="125x5" aria-label="Set 2: 125 kilograms for 5 reps, last time 125 for 5"><span class="n">2</span><span class="last">125 × 5</span><span class="cell">125</span><span class="cell">5</span><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span></button></li>
+        <li><button type="button" role="checkbox" aria-checked="false" data-set="125x6" data-was="125x5" aria-label="Set 3: 125 kilograms for 6 reps, last time 125 for 5"><span class="n">3</span><span class="last">125 × 5</span><span class="cell">125</span><span class="cell">6</span><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span></button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band grey loader" id="t-plates" aria-labelledby="plates-title">
+  <div class="wrap rise">
+    <h2 id="plates-title">Every plate, worked&nbsp;out.</h2>
+    <p class="lede">Set the weight. See what goes on each side, <b>from the plates your gym has.</b></p>
+  </div>
+  <div class="target"><span class="big num" data-target>140</span><span class="unit">kg</span></div>
+  <p class="change num" data-change aria-live="polite">25, 25, 10 each side</p>
+  <div class="barphoto" data-barphoto role="img" aria-label="The end of a barbell, loaded with the plates for the weight above."></div>
+  <div class="dial">
+    <button type="button" data-add="-2.5" aria-label="2.5 kilograms less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <div class="ruler" data-ruler role="slider" tabindex="0" aria-label="Weight" aria-valuemin="20" aria-valuemax="260" aria-valuenow="140" aria-valuetext="140 kilograms"><div class="strip num" data-strip></div></div>
+    <button type="button" data-add="2.5" aria-label="2.5 kilograms more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+  </div>
+</section>
+
+<section class="band percent" id="plan" aria-labelledby="percent-title">
   <div class="wrap">
-    <div class="centered rise">
-      <p class="kicker">Break your plateau</p>
-      <h2 id="plateau-title">Three times the same. LoadOut sees it first.</h2>
-      <p class="lede">Then it offers one change that fits what you're doing, says why, and checks two weeks later whether it worked.</p>
+    <div class="rise">
+      <h2 id="percent-title">Plan in percent. <span class="soft">Lift in kilos.</span></h2>
+      <p class="lede">LoadOut works from your real or estimated max, <b>and speaks up when a set asks too much of it.</b></p>
     </div>
-    <div class="graph rise" id="graph">
-      <span class="callout off" data-chip><svg viewBox="0 0 24 24" aria-hidden="true" data-chip-icon><path d="M6 10h12M6 14h12"/></svg><span data-chip-text>Same 3 times in a row</span></span>
-      <svg viewBox="0 0 820 340" role="img" aria-label="A bench press line climbs from 70 to 80 kilograms, stays at 80 for three sessions, then climbs again to 85 after going up to 82.5.">
-        <line class="gridl" x1="72" x2="820" y1="60" y2="60"/>
-        <line class="gridl" x1="72" x2="820" y1="180" y2="180"/>
-        <line class="gridl" x1="72" x2="820" y1="300" y2="300"/>
-        <text x="0" y="64">85 kg</text>
-        <text x="0" y="184">77.5 kg</text>
-        <text x="0" y="304">70 kg</text>
-        <path class="line" data-l1 pathLength="1" d="M96 300 L184 260 L272 220 L360 180 L448 140 L536 140 L624 140"/>
-        <path class="line" data-l2 pathLength="1" d="M624 140 L712 100 L800 60"/>
-        <g data-dots></g>
-      </svg>
-      <button class="replay" type="button" data-replay aria-label="Play again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
+    <div class="ladder rise" id="t-percent">
+      <div class="readout">
+        <p class="num"><span data-pct>80</span><small>%</small></p>
+        <p class="num"><span data-kg>115.5</span><small>kg</small></p>
+        <div class="says"><p class="ok">5 reps of back squat, from a max of 143.9&nbsp;kg.</p><p class="warn" data-warn><b>This set might be too heavy.</b> <span data-why></span></p></div>
+      </div>
+      <div class="cols-chart" data-ladder role="slider" tabindex="0" aria-label="Percent of your max" aria-valuemin="50" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 percent, 115.5 kilograms"></div>
     </div>
-    <div class="three rise">
-      <div><h3>Spotted</h3><p>A lift comes out <b>the same three sessions in a row</b>, or slips over three weeks.</p></div>
-      <div><h3>One change</h3><p>A step up, more sets, a rep range, a heavier block of fives, a drop set, a deload, moving it first or an accessory. <b>Each one says why it fits.</b></p></div>
-      <div><h3>Checked</h3><p>Try it for two weeks. LoadOut <b>compares before and after</b>, and you keep it or undo it.</p></div>
+  </div>
+</section>
+
+<section class="band closer" aria-labelledby="closer-title">
+  <div class="wrap">
+    <h2 id="closer-title" class="rise">Write it the way you&nbsp;train&nbsp;it.</h2>
+    <div class="viewer rise" id="viewer">
+      <div class="views">
+        <img class="on" src="img/close/ranges.webp" width="1166" height="1457" loading="lazy" alt="Barbell bench press in LoadOut with a rep range of 8 to 12 on every working set.">
+        <img src="img/close/climb.webp" width="1166" height="1678" loading="lazy" alt="Build to a Max in LoadOut: 72.5, 97.5, 120 and 135 kilograms, then 145 for one rep.">
+        <img src="img/close/superset.webp" width="1166" height="1741" loading="lazy" alt="A superset in LoadOut: barbell bench press, then barbell bent-over row.">
+        <img src="img/close/note.webp" width="1166" height="1256" loading="lazy" alt="Back squat in LoadOut with a pinned note, Rack on pin 14, pause the first rep, and an RPE for each set.">
+        <img class="deep" src="img/close/guide.webp" width="1206" height="2246" loading="lazy" alt="The back squat guide in LoadOut, with the first steps of the lift.">
+      </div>
+      <div class="chips">
+        <div class="chip on"><button type="button" aria-expanded="true"><i></i>Rep ranges</button><div><p>Hit the top of the range on every set, and the plan puts the weight up for next time.</p></div></div>
+        <div class="chip"><button type="button" aria-expanded="false"><i></i>Build to a max</button><div><p>Pick the top weight and the number of sets. The climb is written for you.</p></div></div>
+        <div class="chip"><button type="button" aria-expanded="false"><i></i>Supersets</button><div><p>Pair two lifts and LoadOut keeps the order. Drop sets, warm-ups and timed sets have their place too.</p></div></div>
+        <div class="chip"><button type="button" aria-expanded="false"><i></i>Notes and RPE</button><div><p>Pin the rack height once and it’s there every time. Rate a set by the reps you had left.</p></div></div>
+        <div class="chip"><button type="button" aria-expanded="false"><i></i>Exercise guides</button><div><p>The setup, the steps and the muscles, for every lift in the library.</p></div></div>
+      </div>
     </div>
-    <div class="tryit rise">
-      <p>Already logging somewhere else? See which of your lifts are stuck, right now.</p>
+  </div>
+</section>
+
+<section class="clock" data-dark aria-labelledby="clock-title">
+  <div class="wrap">
+    <div class="rise">
+      <h2 id="clock-title">More than lifting.</h2>
+      <p class="lede"><b>Row, ski, bike, run or swim.</b> Clocks for AMRAP, EMOM, For Time and intervals. And a rest timer that follows you to the Lock Screen.</p>
+    </div>
+    <div class="fan">
+      <div class="device"><img src="img/screens/row.webp" width="780" height="1696" loading="lazy" alt="A rowing interval in LoadOut: interval 1 of 8, 36 seconds in, 500 metres."></div>
+      <div class="device"><img src="img/screens/row-rest.webp" width="780" height="1696" loading="lazy" alt="The rest between two rowing intervals, 1 minute 48 left, with the split of the first."></div>
+    </div>
+  </div>
+</section>
+
+<section class="band black progress" id="progress" data-dark aria-labelledby="progress-title">
+  <div class="wrap rise">
+    <h2 id="progress-title" class="huge-line"><span>You trained</span> 4&nbsp;times <span>and lifted</span> 9.8k&nbsp;kg <span>this week.</span></h2>
+    <p class="lede">Progress starts with one plain sentence. <b>Every detail is underneath.</b></p>
+  </div>
+  <figure class="line rise" id="line">
+    <figcaption class="wrap"><b>Back Squat, 5 reps</b><span>A sample from the app</span></figcaption>
+    <div class="plot">
+      <svg viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M96 300 L279 252 L370 228 L462 156 L553 132 L641 108 L733 108 L916 108 L1005 108 L1096 60"/></svg>
+      <span class="pt" style="left:8%;top:83.33%"><b class="num">100 kg</b><small>October</small></span>
+      <span class="pt end" style="left:91.33%;top:16.67%"><b class="num">125 kg</b><small>December</small></span>
+    </div>
+  </figure>
+</section>
+
+<section class="award black" data-dark aria-labelledby="award-title">
+  <div class="wrap">
+    <div class="rise">
+      <h2 id="award-title">A plate for every&nbsp;month.</h2>
+      <p class="lede">Meet the month’s goal and <b>its plate is yours.</b></p>
+    </div>
+    <div class="spin" id="spin" role="img" aria-label="December’s plate: red, with a steel hub and the letters D E C."><canvas width="900" height="900"></canvas></div>
+    <p class="hint">Drag to turn it</p>
+    <div class="pair">
+      <article class="rise">
+        <h3>Your year, on one&nbsp;bar.</h3>
+        <img src="img/close/year.webp" width="1110" height="1025" loading="lazy" alt="Your 2026 in LoadOut: a bar with twelve plates, one per month, 138 workouts and 45 weeks met.">
+      </article>
+      <article class="rise">
+        <h3>Muscle balance, this week.</h3>
+        <ul class="muscles num">
+          <li style="--v:43%;--c:#4C74C9"><span>Chest</span><i></i><b>6</b></li>
+          <li style="--v:64%;--c:#4B9A6B"><span>Back</span><i></i><b>9</b></li>
+          <li style="--v:21%;--c:#D0962F"><span>Shoulders</span><i></i><b>3</b></li>
+          <li style="--v:14%;--c:#8260C0"><span>Arms</span><i></i><b>2</b></li>
+          <li style="--v:100%;--c:#C2464F"><span>Legs &amp; Glutes</span><i></i><b>14</b></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="small" data-dark aria-labelledby="small-title">
+  <picture>
+    <source srcset="img/scene/small-tall.webp" media="(max-width: 734px)" width="1080" height="1620">
+    <img src="img/scene/small-wide.webp" width="2400" height="1200" loading="lazy" alt="A small steel 1.25 kilogram plate on the end of a loaded bar.">
+  </picture>
+  <div class="wrap">
+    <div class="rise">
+      <h2 id="small-title">Stuck?<br>Try 1.25&nbsp;kg<br>a side.</h2>
+      <p>When a lift stops moving, LoadOut shows you what to change, and checks two weeks later if it worked.</p>
       <a class="pill" href="plateau-checker.html">Check your training log</a>
     </div>
   </div>
 </section>
 
-<section class="band grey" id="highlights" aria-labelledby="hl-title">
-  <div class="wrap">
+<section class="mind" id="mind" data-dark aria-labelledby="mind-title">
+  <div class="wrap rise">
+    <h2 id="mind-title">The other half of&nbsp;lifting.</h2>
+    <p class="lede">Calm before a heavy set. Quiet after a hard day. <b>A whole tab for your head,</b> in the same app as your training.</p>
+  </div>
+  <div class="cube"><video id="breathe" src="video/breathe.mp4" poster="img/cards/breathe.webp" width="960" height="1114" muted loop playsinline preload="none" aria-label="Box breathing in LoadOut: a light runs along the edges of a glass cube. Breathe in, hold, breathe out, hold."></video></div>
+  <div class="rooms">
+    <figure class="pines"><img src="img/scene/pines.webp" width="1206" height="1062" loading="lazy" alt="Two snowy pines, lit from inside, from a LoadOut soundscape."><figcaption><h3>Snowy Pines</h3><p>Soundscapes that play as long as you like, then fade out.</p></figcaption></figure>
+    <figure class="fire"><img src="img/scene/fire.webp" width="1206" height="1079" loading="lazy" alt="A small campfire on two logs, from a LoadOut sleep story."><figcaption><h3>The Bookshop After&nbsp;Hours</h3><p>Sleep stories told slowly, each in one quiet place.</p></figcaption></figure>
+  </div>
+  <p class="mind-note wrap">There’s a body scan and a spoken rehearsal of your next heavy set, too. How you feel stays on your iPhone.</p>
+</section>
+
+<section class="band weeks" aria-labelledby="life-title">
+  <div class="wrap gallery-head rise">
+    <h2 id="life-title">For the weeks that <span class="soft">don’t go to&nbsp;plan.</span></h2>
+  </div>
+  <ul class="gallery" id="gallery" tabindex="0" aria-label="For the weeks that don’t go to plan">
+    <li class="gcard"><div><h3>Life happens.</h3><p>Mark a deload, a holiday or sick days. Your streak waits.</p></div><img src="img/cards/calendar.webp" width="900" height="837" loading="lazy" alt="The LoadOut calendar for December with training days, a deload week, sick days and a holiday marked."></li>
+    <li class="gcard"><div><h3>Slept badly?</h3><p>Check in low, and today can start at about 80 percent.</p></div><img src="img/cards/easier.webp" width="900" height="981" loading="lazy" alt="LoadOut asking “Take it easier today?” with the choices Start Lighter and Start as Planned."></li>
+    <li class="gcard"><div><h3>Something hurts?</h3><p>Tap where. Lifts that load it are flagged, with easier swaps.</p></div><img src="img/cards/injury.webp" width="900" height="961" loading="lazy" alt="A body figure in LoadOut with the left shoulder marked."></li>
+    <li class="gcard"><div><h3>Bench taken?</h3><p>Swap the exercise for this workout. The plan stays as it is.</p></div><img src="img/cards/swap.webp" width="900" height="1087" loading="lazy" alt="The Swap Exercise menu in LoadOut, listing alternatives to the barbell bench press."></li>
+    <li class="gcard"><div><h3>Bring your history.</h3><p>Import the CSV from your old app. Workouts you repeat become plans.</p></div><img src="img/cards/import.webp" width="900" height="900" loading="lazy" alt="LoadOut’s import preview: 273 workouts and 3,822 sets, found as the plans Legs, Pull and Push."></li>
+  </ul>
+  <div class="wrap gallery-nav">
+    <button type="button" data-prev aria-label="Previous" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" data-next aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<section class="colour" id="colour" data-dark aria-labelledby="colour-title">
+  <div class="tints" aria-hidden="true"><i data-tint="natural" class="on"></i><i data-tint="graphite"></i><i data-tint="indigo"></i><i data-tint="teal"></i><i data-tint="pink"></i></div>
+  <div class="wrap split">
     <div class="rise">
-      <h2 id="hl-title">Every set ready <span class="soft">before you are.</span></h2>
+      <h2 id="colour-title">Make it&nbsp;yours.</h2>
+      <p class="lede">Pick a tone and <b>the whole app follows.</b> Then choose the icon to match.</p>
+      <div class="swatches" role="radiogroup" aria-label="Tone">
+        <button type="button" role="radio" aria-checked="true" tabindex="0" data-pick="natural" aria-label="Natural" style="--c:conic-gradient(#B33A3F 0 33%, #2F55A8 0 66%, #2E7D4B 0)"></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-pick="graphite" aria-label="Graphite" style="--c:#77787E"></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-pick="indigo" aria-label="Indigo" style="--c:#4B4AB0"></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-pick="teal" aria-label="Teal" style="--c:#23918D"></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-pick="pink" aria-label="Pink" style="--c:#B53A70"></button>
+      </div>
+      <p class="swatch-name" data-tone-name>Natural</p>
+      <ul class="icons" aria-label="App icons to choose from">
+        <li><img src="img/icons/classic.webp" width="193" height="193" loading="lazy" alt="Classic"></li><li><img src="img/icons/blue.webp" width="193" height="193" loading="lazy" alt="Blue"></li><li><img src="img/icons/yellow.webp" width="193" height="193" loading="lazy" alt="Yellow"></li><li><img src="img/icons/green.webp" width="193" height="193" loading="lazy" alt="Green"></li><li><img src="img/icons/graphite.webp" width="193" height="193" loading="lazy" alt="Graphite"></li><li><img src="img/icons/chalk.webp" width="193" height="193" loading="lazy" alt="Chalk"></li>
+      </ul>
     </div>
-    <div class="tiles">
-
-      <article class="tile t-plates rise" id="t-plates">
-        <h3>Load the bar right. <span class="soft">Plates for your gym, side by side.</span></h3>
-        <div class="readout">
-          <div class="target"><span class="big num" data-target>140</span><span class="unit">kg</span></div>
-          <p class="change num" data-change>60 kg each side</p>
-        </div>
-        <div class="barphoto" data-barphoto role="img" aria-label="The end of a barbell, loaded with the plates for the weight above."></div>
-        <button class="replay dark corner" type="button" data-replay aria-label="Play again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
-      </article>
-
-      <article class="tile t-max rise" id="t-max">
-        <h3>Know your max.</h3>
-        <p class="copy">From four proven formulas, turned into weights you can load.</p>
-        <div class="art">
-          <div class="from num">100 kg × 5 reps</div>
-          <div class="est"><span class="big num" data-est>115.1</span><span class="unit">kg</span></div>
-          <ul class="rows num" data-rows>
-            <li><span>95%</span><b>110 kg</b></li>
-            <li><span>90%</span><b>102.5 kg</b></li>
-            <li><span>85%</span><b>97.5 kg</b></li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="tile t-hold rise" id="t-hold">
-        <h3>Log a set in one&nbsp;hold. <span class="soft">Try&nbsp;it.</span></h3>
-        <div class="art">
-          <div class="lift">Bench press · top set</div>
-          <button class="disc" type="button" data-disc aria-label="Log set, 80 kilograms for 5 reps. Press and hold.">
-            <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="96"/><circle class="fill" cx="100" cy="100" r="96" pathLength="100"/></svg>
-            <span class="face">
-              <span class="w num">80</span>
-              <span class="r">kg × 5 · Hold</span>
-              <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-            </span>
-          </button>
-          <div class="setline num" data-setline aria-live="polite">Set 1 of 3 · last 80 × 5</div>
-        </div>
-      </article>
-
-      <article class="tile t-auto rise">
-        <h3>Progress on autopilot. <span class="soft">Hit the top of your range on every set, and next time the bar is heavier.</span></h3>
-        <div class="art">
-          <div class="step-up" aria-hidden="true">
-            <div style="height:58%"><span>80</span></div>
-            <div style="height:58%"><span>80</span></div>
-            <div style="height:58%"><span>80</span></div>
-            <div class="next" style="height:78%"><span>82.5</span></div>
-          </div>
-          <div class="step-keys" aria-hidden="true"><span>3 × 12</span><span>3 × 12</span><span>3 × 12</span><span>Next time</span></div>
-        </div>
-      </article>
-
-      <article class="tile t-small rise">
-        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 9.8A13 13 0 0 1 21.2 9.8M6 13A8.5 8.5 0 0 1 18 13M9.2 16.2A4 4 0 0 1 14.8 16.2"/><circle cx="12" cy="19.4" r="1.15" class="dot"/><path class="cut" d="M4.5 3.5l15 17"/><path d="M4.5 3.5l15 17"/></svg>
-        <h3>Works offline.</h3>
-        <p class="copy">Log in a basement gym. It syncs when you're back online.</p>
-      </article>
-      <article class="tile t-small rise">
-        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="1.75" width="12" height="20.5" rx="3"/><rect x="8.25" y="5" width="7.5" height="3.6" rx="1.8"/></svg>
-        <h3>Rest on the Lock Screen.</h3>
-        <p class="copy">The rest timer runs as a Live Activity, with widgets for your streak and next workout.</p>
-      </article>
-      <article class="tile t-small rise">
-        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6z"/></svg>
-        <h3>Apple Health.</h3>
-        <p class="copy">Finished workouts and Mindful Minutes saved to Health, if you turn it on.</p>
-      </article>
-
+    <div class="device">
+      <img class="on" data-shot="natural" src="img/screens/home-natural.webp" width="900" height="1957" loading="lazy" alt="LoadOut’s Workout tab in Natural.">
+      <img data-shot="graphite" src="img/screens/home-graphite.webp" width="900" height="1957" loading="lazy" alt="LoadOut’s Workout tab in Graphite.">
+      <img data-shot="indigo" src="img/screens/home-indigo.webp" width="900" height="1957" loading="lazy" alt="LoadOut’s Workout tab in Indigo.">
+      <img data-shot="teal" src="img/screens/home-teal.webp" width="900" height="1957" loading="lazy" alt="LoadOut’s Workout tab in Teal.">
+      <img data-shot="pink" src="img/screens/home-pink.webp" width="900" height="1957" loading="lazy" alt="LoadOut’s Workout tab in Pink.">
     </div>
   </div>
 </section>
 
-<section class="band black" id="mind" aria-labelledby="mind-title">
+<section class="band crew" aria-labelledby="crew-title">
+  <div class="wrap rise">
+    <img src="img/cards/league.webp" width="360" height="360" loading="lazy" alt="The emblem of the Iron league.">
+    <h2 id="crew-title">Better with company.</h2>
+    <p class="lede">Send a workout to a friend and compare how each of you did against your own last time. Or join a league, where points come from showing up, <b>never from the weight on your bar.</b></p>
+  </div>
+</section>
+
+<section class="band grey details" aria-labelledby="gym-title">
+  <div class="wrap">
+    <h2 id="gym-title" class="rise">The small print is good, too.</h2>
+    <dl>
+      <div><dt>Works offline</dt><dd>Log in a basement gym. It syncs when you’re back online.</dd></div>
+      <div><dt>Every gym, its own plates</dt><dd>Plates, bars and equipment per gym, with alternatives for what a gym can’t do.</dd></div>
+      <div><dt>Widgets</dt><dd>Your plates, warm-up, max and rest timer, without opening the app.</dd></div>
+      <div><dt>Apple Health</dt><dd>Finished workouts saved to Health, if you turn it on.</dd></div>
+      <div><dt>Yours to take along</dt><dd>Export every set as a spreadsheet, or back it all up to one file.</dd></div>
+      <div><dt>Kilos or pounds</dt><dd>Real plates for each, light or dark, and a Text Size setting of its own.</dd></div>
+      <div><dt>Five languages</dt><dd>English, German, Spanish, Russian and Simplified Chinese.</dd></div>
+      <div><dt>No ads. No tracking.</dt><dd>Your training stays yours.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band pricing" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="centered rise">
-      <p class="kicker">Mind</p>
-      <h2 id="mind-title">Stay calm under the&nbsp;bar.</h2>
-      <p class="lede">The breathing, words and rehearsal athletes use when it counts, paced by touch and sound, a tap away between sets.</p>
-    </div>
-    <div class="breath rise" role="img" aria-label="A circle that grows as you breathe in for four seconds, and shrinks as you breathe out for six.">
-      <div class="orb"></div>
-      <p class="word" aria-hidden="true"><span class="in">Breathe in</span><span class="out">Breathe out</span></p>
-    </div>
-    <div class="three rise">
-      <div><h3>Breathe</h3><p>Box or vortex breathing before a heavy set, <b>the physiological sigh</b> after a miss, long exhales to come down. One minute or ten.</p></div>
-      <div><h3>Your words</h3><p>Cue words, <b>a routine before heavy sets</b> and if–then plans for when a rep slows, there when you need them.</p></div>
-      <div><h3>See it first</h3><p>A spoken rehearsal of <b>your next heavy set</b>, from your plan and your own words. Then a body scan to wind down.</p></div>
-    </div>
-    <p class="mind-note rise">How you feel stays on your iPhone. Sessions can go to Apple Health as Mindful Minutes, if you turn it on.</p>
-  </div>
-</section>
-
-<section class="band" aria-labelledby="gym-title">
-  <div class="wrap">
-    <div class="rise">
-      <h2 id="gym-title">Made for the gym floor.</h2>
-    </div>
-    <div class="features rise">
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.6" y="6.5" width="2.8" height="11" rx="1.1"/><rect x="2.4" y="8.75" width="2.2" height="6.5" rx="1"/><rect x="15.6" y="6.5" width="2.8" height="11" rx="1.1"/><rect x="19.4" y="8.75" width="2.2" height="6.5" rx="1"/><path d="M8.4 12h7.2M1 12h1.4M21.6 12H23"/></svg>
-        <h3>Every gym, its own plates</h3><p>Plates, bars and equipment per gym, with alternatives for what a gym can't do.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l6-6 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/></svg>
-        <h3>Set against last time</h3><p>Every session compared, exercise by exercise, with the last time you ran that plan.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12" width="4.5" height="8.5" rx="1.2"/><rect x="9.75" y="4" width="4.5" height="16.5" rx="1.2"/><rect x="16" y="8.5" width="4.5" height="12" rx="1.2"/></svg>
-        <h3>See your progress</h3><p>Records, volume, muscle balance, bodyweight and your weekly streak.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="12" r="2.6"/></svg>
-        <h3>kg or lb</h3><p>Real plates for each, light or dark, and a Text Size setting of its own.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.25"/><path d="M12 9v4.5l3 1.75M9.5 2.25h5M12 2.25v3"/></svg>
-        <h3>Supersets to timed sets</h3><p>Warm-ups, drop sets, rep ranges, RPE and timed sets are all handled.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="2.75" width="8.25" height="8.25" rx="2.2"/><rect x="13" y="2.75" width="8.25" height="8.25" rx="2.2"/><rect x="2.75" y="13" width="18.5" height="8.25" rx="2.2"/></svg>
-        <h3>Widgets</h3><p>Your streak and the next workout on the Home Screen.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-        <h3>Five languages</h3><p>English, German, Spanish, Russian and Simplified Chinese.</p>
-      </div>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-        <h3>No ads. No tracking.</h3><p>Your training stays yours.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band grey" id="pricing" aria-labelledby="pricing-title">
-  <div class="wrap">
-    <div class="centered rise">
-      <p class="kicker">Pricing</p>
-      <h2 id="pricing-title">One subscription. <span class="soft">All of LoadOut.</span></h2>
-      <p class="lede">LoadOut Pro opens the whole app. Try it for 7 days.</p>
+      <h2 id="pricing-title">One subscription. <span class="soft">All&nbsp;of&nbsp;LoadOut.</span></h2>
     </div>
     <div class="plans rise">
       <div>
         <h3>Yearly</h3>
         <p class="price">CHF&nbsp;59</p>
-        <p class="per">CHF&nbsp;4.91 a month · 7 days to try</p>
+        <p class="per">US$59.99 · €59.99</p>
+        <p class="note">7 days to try, then billed once a year.</p>
       </div>
       <div>
         <h3>Monthly</h3>
         <p class="price">CHF&nbsp;13</p>
-        <p class="per">a month</p>
+        <p class="per">US$12.99 · €12.99</p>
+        <p class="note">Billed every month.</p>
       </div>
     </div>
-    <div class="compare rise">
-      <div>
-        <h3>Train</h3>
-        <p class="sub">Every workout, done well</p>
-        <ul>
-          <li>Logging every workout, with your full history</li>
-          <li>Plates for every set</li>
-          <li>Your maxes and working weights</li>
-          <li>Rest timer, Live Activities and widgets</li>
-          <li>Cardio and WODs</li>
-          <li>Every exercise guide</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Coach</h3>
-        <p class="sub">When a lift stops moving</p>
-        <ul>
-          <li>Spotting a stalled lift</li>
-          <li>Plateau fixes and their two-week check</li>
-          <li>Automatic weight increases</li>
-          <li>The live comparison with last time</li>
-          <li>Build to a Max, unlimited and repeating plans, RPE</li>
-          <li>Volume, muscle balance and every lift's progress</li>
-        </ul>
-      </div>
-    </div>
-    <p class="fineprint">LoadOut needs an account and a LoadOut Pro subscription, charged to your Apple Account. Yearly starts with 7 days to try, then CHF&nbsp;59 a year; cancel at least 24 hours before the trial ends and nothing is charged. For a limited time after launch, yearly is CHF&nbsp;39, and you keep that price as long as you stay subscribed. Monthly has no trial. Subscriptions renew automatically unless you cancel at least 24 hours before the end of the period; manage or cancel anytime in Settings › Apple Account › Subscriptions. Prices in your currency are shown in the App Store before you buy.</p>
+    <p class="fineprint">Your first four workouts on a new iPhone are open, without an account. After them, LoadOut needs an account and a LoadOut Pro subscription, charged to your Apple Account. Yearly starts with 7 days to try, then CHF&nbsp;59 a year; cancel at least 24 hours before the trial ends and nothing is charged. For a limited time after launch, yearly is CHF&nbsp;39, and you keep that price as long as you stay subscribed. Monthly has no trial. Subscriptions renew automatically unless you cancel at least 24 hours before the end of the period; manage or cancel anytime in Settings › Apple Account › Subscriptions. Prices in your currency are shown in the App Store before you buy.</p>
   </div>
 </section>
 
-<section class="closing" aria-labelledby="closing-title">
+<section class="closing" data-dark aria-labelledby="closing-title">
   <div class="wrap rise">
-    <picture>
-      <source srcset="auth/mark-dark.png" media="(prefers-color-scheme: dark)">
-      <img src="auth/mark-light.png" alt="" width="120" height="120">
-    </picture>
-    <h2 id="closing-title">LoadOut Lifting</h2>
-    <p>Coming soon to the App Store.</p>
+    <img src="auth/mark-dark.png" alt="" width="120" height="120" loading="lazy">
+    <h2 id="closing-title">See you under the&nbsp;bar.</h2>
+    <p>LoadOut Lifting. Coming soon to the App Store.</p>
     <div class="row">
+      <a class="pill" href="https://www.instagram.com/loadout.lifting/" rel="noopener">Follow the launch</a>
       <a class="pill quiet" href="mailto:support@loadoutlifting.ch">Write to us</a>
     </div>
   </div>
@@ -686,10 +337,12 @@ footer p { margin: 0; border: 0; padding: 0; }
         <a href="support.html#legal-notice">Legal notice</a>
       </nav>
       <p>Copyright © 2026 Joel Schären · support@loadoutlifting.ch</p>
+      <p class="marks">Apple, iPhone and Apple Health are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
     </div>
   </div>
 </footer>
 
-<script src="home.js?v=3"></script>
+<script src="hero.js?v=2"></script>
+<script src="home.js?v=7"></script>
 </body>
 </html>
