@@ -380,14 +380,22 @@
   new IntersectionObserver(([e]) => { filmSeen = e.isIntersecting; runFilm(); }, { threshold: .25 }).observe(film);
   reduceQuery.addEventListener?.('change', runFilm);
 
-  /* ---------- The gallery's two buttons ---------- */
+  /* ---------- The gallery's marks and two buttons ---------- */
   const gallery = document.getElementById('gallery');
   const prev = document.querySelector('[data-prev]'), nextB = document.querySelector('[data-next]');
   const move = d => gallery.scrollBy({ left: d * (gallery.children[1].offsetLeft - gallery.children[0].offsetLeft), behavior: reduce ? 'auto' : 'smooth' });
   prev.addEventListener('click', () => move(-1));
   nextB.addEventListener('click', () => move(1));
-  const ends = () => { prev.disabled = gallery.scrollLeft < 8; nextB.disabled = gallery.scrollLeft > gallery.scrollWidth - gallery.clientWidth - 8; };
+  const dots = [...document.querySelector('[data-dots]').children];
+  const ends = () => {
+    const x = gallery.scrollLeft, end = gallery.scrollWidth - gallery.clientWidth;
+    prev.disabled = x < 8; nextB.disabled = x > end - 8;
+    // The marks share the way there is to go, so the last one lights at the end on a wide screen too.
+    const at = Math.round(x / Math.max(end, 1) * (dots.length - 1));
+    dots.forEach((d, i) => d.classList.toggle('on', i === at));
+  };
   gallery.addEventListener('scroll', ends, { passive: true });
+  addEventListener('resize', ends); ends();
 
   /* ---------- Percent: the weights are the app's own, for a max of 143.9 kg ----------
      PercentOfMax rounds up to what the bar can hold; the four formulas (OneRepMax) say what a

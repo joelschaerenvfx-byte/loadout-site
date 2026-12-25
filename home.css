@@ -302,11 +302,15 @@ h2 .soft { color: var(--text3); }
 .gcard p { margin: 0; color: #6E6E73; max-width: 30ch; }
 .gcard img { width: 100%; height: auto; flex: none; }
 .gcard:nth-child(2) img, .gcard:nth-child(4) img { height: 480px; object-fit: cover; -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); object-position: 50% 0; }
-.gallery-nav { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
-.gallery-nav button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--band); color: var(--text); display: grid; place-items: center; cursor: pointer; transition: opacity .2s, transform .1s ease-out; }
+.gallery-nav { display: flex; align-items: center; gap: 12px; }
+.gallery-nav button { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--signal); color: var(--on-signal); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .25s, color .25s, transform .1s ease-out; }
 .gallery-nav button:active { transform: scale(.94); }
-.gallery-nav button:disabled { opacity: .35; cursor: default; }
-.gallery-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.gallery-nav button:disabled { background: var(--band); color: var(--text3); cursor: default; }
+.gallery-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Which of the five is in view: the long mark. */
+.dots { display: flex; gap: 8px; margin: 0 12px 0 0; padding: 0; list-style: none; }
+.dots li { width: 8px; height: 8px; border-radius: 4px; background: var(--text3); opacity: .5; transition: width .35s cubic-bezier(.2, .8, .2, 1), background .25s, opacity .25s; }
+.dots .on { width: 28px; background: var(--text); opacity: 1; }
 
 /* ---------- Colour: the tone takes the whole room, as it takes the whole app ---------- */
 .colour { position: relative; isolation: isolate; overflow: hidden; overflow: clip; padding: clamp(100px, 11vw, 160px) 0; --text2: rgba(255, 255, 255, .68); }
@@ -329,7 +333,7 @@ h2 .soft { color: var(--text3); }
 .swatches button[aria-checked="true"]::before { box-shadow: 0 0 0 3px rgba(0, 0, 0, .28), 0 0 0 5.5px #FFF; }
 .swatch-name { font-weight: 500; color: rgba(255, 255, 255, .86); margin: 6px 0 0; }
 .icons { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1vw, 14px); max-width: 430px; margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; }
-.icons img { width: 100%; height: auto; border-radius: 23%; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .4); }
+.icons img { width: 100%; height: auto; filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .28)); }
 
 /* ---------- Company, details, price ---------- */
 .crew { text-align: center; }
@@ -459,7 +463,6 @@ footer .marks { margin-top: 6px; }
   .small { display: flex; flex-direction: column-reverse; padding-top: 64px; }
   .small img { height: auto; margin-top: -14vw; transform-origin: 50% 100%; }
   .small .wrap { position: relative; z-index: 1; inset: auto; display: block; }
-  .gallery-nav { display: none; }
   .fan { justify-content: flex-start; margin-left: 2vw; }
   .gcard { height: 600px; } .gcard div { padding: 28px 28px 20px; } .gcard:nth-child(even) img { height: 420px; }
   .rooms figure, .viewer { border-radius: 28px; } .rooms figure { padding-bottom: 156px; }
@@ -544,7 +547,7 @@ h2, .split h2, .clock h2 { font-size: clamp(2.25rem, min(5.6vw, 9svh), 5.25rem);
 .mind-note { margin-top: clamp(14px, 3.4svh, 40px); max-width: none; }
 
 .gallery-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.gallery-head h2 { max-width: none; font-size: clamp(2.25rem, min(4.6vw, 9svh), 4.5rem); } .gallery-nav { flex: none; margin: 0 0 8px; }
+.gallery-head h2 { max-width: none; font-size: clamp(2.25rem, min(4.6vw, 9svh), 4.5rem); } .gallery-nav { flex: none; margin: 0; }
 .gallery { margin-top: clamp(16px, 4svh, 48px); }
 .gcard { height: clamp(370px, 68svh, 660px); }
 .gcard div { padding: clamp(20px, 3.6svh, 34px) clamp(24px, 2.4vw, 34px) clamp(12px, 2svh, 24px); }
@@ -583,7 +586,10 @@ h2, .split h2, .clock h2 { font-size: clamp(2.25rem, min(5.6vw, 9svh), 5.25rem);
   .rooms { gap: 14px; } .rooms figure { height: clamp(190px, 35svh, 340px); flex-direction: row; align-items: center; text-align: left; }
   .rooms img { width: 50%; height: 100%; flex: none; -webkit-mask: linear-gradient(90deg, #000 70%, transparent); mask: linear-gradient(90deg, #000 70%, transparent); }
   .rooms figcaption { padding: 0 20px 0 12px; } .rooms h3 { font-size: 1.5rem; margin-bottom: 8px; } .rooms p { font-size: .9375rem; line-height: 1.36; margin: 0; }
-  .gallery-nav { display: none; }
+  /* The marks and arrows go under the cards, in reach of the thumb. */
+  .gallery-head { display: contents; } .gallery-head h2 { padding: 0 var(--gutter); }
+  .gallery-nav { order: 1; width: 100%; padding: 0 var(--gutter); margin-top: clamp(10px, 2.2svh, 20px); } .gallery-nav .dots { margin-right: auto; }
+  .gallery-nav button { width: 48px; height: 48px; }
   /* The phone on the left, what changes it on the right. */
   .colour .split { grid-template: "h h" auto "l l" auto "d s" auto "d n" auto "d i" 1fr / auto 1fr; gap: 0 28px; }
   .colour .split > .rise { display: contents; }
@@ -607,7 +613,7 @@ h2, .split h2, .clock h2 { font-size: clamp(2.25rem, min(5.6vw, 9svh), 5.25rem);
   .small { display: flex; flex-direction: column-reverse; padding-top: calc(52px + var(--air)); }
   .small img { flex: 1; height: 100%; min-height: 0; margin-top: -4svh; object-position: 50% 30%; }
   .small picture { flex: 1; min-height: 0; } .small p { margin: 12px 0 18px; font-size: 1.0625rem; }
-  .gcard { height: clamp(350px, 65svh, 560px); } .gcard div { padding: 22px 24px 12px; }
+  .gcard { height: clamp(276px, min(61svh, 100svh - 228px), 560px); } .gcard div { padding: 22px 24px 12px; }
   .details dl { grid-template-columns: 1fr 1fr; gap: 0 20px; }
   .details dl div { display: block; padding: clamp(8px, 1.5svh, 16px) 0; font-size: .875rem; line-height: 1.32; }
   .details dd { margin-top: 3px; }
@@ -637,7 +643,6 @@ h2, .split h2, .clock h2 { font-size: clamp(2.25rem, min(5.6vw, 9svh), 5.25rem);
   .gcard { border-radius: 49px; corner-shape: superellipse(1.7); }
   .viewer, .rooms figure, .log { border-radius: 55px; corner-shape: superellipse(1.7); }
   .cols-chart i { border-radius: clamp(8px, 1.5vw, 21px); corner-shape: superellipse(1.7); }
-  .icons img { border-radius: 35%; corner-shape: superellipse(1.7); }
   .device { border-radius: 20.8% / 9.57%; corner-shape: superellipse(1.7); }
   @media (max-width: 734px) { .gcard, .viewer, .rooms figure, .log { border-radius: 43px; } }
 }
