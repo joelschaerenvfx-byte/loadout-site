@@ -196,7 +196,6 @@ h2 .soft { color: var(--text3); }
 .views img.on { opacity: 1; transform: translate(-50%, -50%); }
 .views img:nth-child(-n+4) { -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
 .views img:nth-child(2), .views img:nth-child(3) { -webkit-mask: none; mask: none; }
-.views .deep { width: 100%; top: 0; transform: translate(-50%, 0) scale(1.02); transform-origin: top; } .views .deep.on { transform: translate(-50%, 0); }
 .chips { grid-area: 1 / 1; padding: 40px clamp(24px, 4vw, 60px); display: grid; gap: 10px; justify-items: start; }
 .chip { width: fit-content; max-width: 420px; border-radius: 26px; background: #FFF; }
 .chip button { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 26px 0 22px; border: 0; background: none; color: inherit; font: 600 1.25rem/1.2 var(--font); letter-spacing: -.02em; text-align: left; cursor: pointer; border-radius: 26px; -webkit-tap-highlight-color: transparent; transition: transform .1s ease-out; }
@@ -475,6 +474,146 @@ footer .marks { margin-top: 6px; }
   .plans > div { padding: 4px 6px; } .plans .price { font-size: min(2.75rem, 10.8vw); } .plans .per, .plans .note { font-size: .9375rem; }
   .fineprint { text-align: left; }
 }
+
+/* ---------- One screen each ----------
+   Every section fits the window it is read in: its words, its picture and its control are in view
+   together, below the bar. So sizes follow the window's height as much as its width. */
+:root { --air: clamp(14px, 3.6svh, 48px); }
+:is(.statement, .train, .loader, .percent, .closer, .clock, .progress, .award, .year, .mind, .weeks, .colour, .crew, .details, .pricing, .closing) {
+  min-height: min(100svh, 1100px); padding: calc(52px + var(--air)) 0 var(--air);
+  display: flex; flex-direction: column; justify-content: center;
+}
+h2, .split h2, .clock h2 { font-size: clamp(2.25rem, min(5.6vw, 9svh), 5.25rem); }
+:is(.colour, .mind, .closing) h2 { font-size: clamp(2.5rem, min(6.2vw, 11svh), 6.25rem); }
+.lede { margin-top: clamp(10px, 2svh, 26px); font-size: clamp(1.0625rem, min(1.7vw, 2.9svh), 1.5rem); }
+:is(.loader, .percent, .closer, .award, .weeks, .pricing, .details) h2 { max-width: none; }
+:is(.loader, .percent, .award) .lede { max-width: 70ch; }
+
+.statement p { font-size: clamp(2.5rem, min(7.1vw, 14svh), 6.25rem); }
+
+.log { padding: clamp(16px, 3.6svh, 34px) clamp(16px, 2.4vw, 36px) clamp(8px, 2svh, 24px); }
+.log button { height: clamp(50px, 9svh, 76px); } .log .cell { height: clamp(38px, 6svh, 48px); }
+.who { margin: clamp(14px, 3.4svh, 34px) 0 clamp(8px, 1.8svh, 18px); }
+
+.target { font-size: clamp(5.25rem, min(15vw, 19svh), 13rem); margin-top: clamp(12px, 3.4svh, 48px); }
+.change { margin-top: clamp(8px, 1.6svh, 20px); }
+/* The shaft has an end: the picture stops before it and fades out. */
+.barphoto { --h: clamp(180px, 34svh, 480px); height: var(--h); width: min(100%, calc(var(--h) * 4)); margin: 4px auto 0; -webkit-mask: linear-gradient(90deg, #000 78%, transparent); mask: linear-gradient(90deg, #000 78%, transparent); }
+.dial { margin-top: clamp(8px, 2svh, 28px); }
+
+.ladder { margin-top: clamp(20px, 5svh, 72px); }
+.readout > p { font-size: clamp(3.75rem, min(10vw, 17svh), 8.5rem); }
+.cols-chart { height: clamp(170px, 34svh, 380px); margin-top: clamp(16px, 3.6svh, 44px); }
+
+.viewer { min-height: 0; height: clamp(400px, 68svh, 760px); margin-top: clamp(14px, 3.4svh, 40px); }
+.views img { width: auto; max-width: 84%; height: auto; max-height: 88%; }
+.chips { gap: clamp(6px, 1.2svh, 10px); padding-top: 0; padding-bottom: 0; }
+.chip button { min-height: clamp(44px, 7svh, 56px); }
+
+/* The guide is a dark page of its own, so it gets a card's corners. */
+.views .card { max-width: min(80%, 480px); border-radius: 28px; }
+
+/* Both phones whole, never cut by the edge. */
+.clock .wrap { height: auto; }
+.fan { align-self: center; align-items: center; justify-content: center; margin: 0; }
+.fan .device, .fan .device + .device { width: min(22vw, 35svh, 330px); margin: 0; align-self: center; --lift: 14px; }
+.fan .device + .device { --lift: 30px; }
+
+.huge-line { font-size: clamp(2.75rem, min(7.4vw, 12svh), 7.5rem); max-width: 16ch; text-wrap: balance; }
+.line figcaption { justify-content: flex-start; }
+.pt:not(.end) b { top: auto; bottom: 46px; } .pt:not(.end) small { top: auto; bottom: 26px; }
+.line { margin-top: clamp(20px, 5svh, 72px); }
+.plot { height: clamp(170px, 30svh, 380px); margin-top: clamp(10px, 2svh, 32px); }
+
+.spin { width: min(92vw, 59svh, 680px); margin-top: clamp(6px, 2svh, 28px); }
+.hint { margin-top: 4px; }
+.pair { margin-top: 0; } .pair h3 { margin-bottom: clamp(12px, 2.6svh, 26px); }
+.pair img { max-width: min(560px, 70svh); }
+
+.small, .small img { height: 100svh; min-height: 480px; max-height: 1100px; }
+.small h2 { font-size: clamp(2.5rem, min(6vw, 11.5svh), 5.25rem); }
+
+.mind .split { text-align: left; }
+.mind .split .lede { margin-left: 0; }
+.mind .split h2 { margin-left: 0; }
+.cube { left: auto; translate: none; margin: 0 auto; width: min(100%, 72svh, 800px); }
+.rooms { width: 100%; }
+.rooms figure { height: clamp(380px, 70svh, 760px); padding: 0; display: flex; flex-direction: column; }
+.rooms img { flex: 1; min-height: 0; object-fit: cover; }
+.rooms figcaption { position: static; padding: 0 28px clamp(20px, 4.4svh, 44px); }
+.mind-note { margin-top: clamp(14px, 3.4svh, 40px); max-width: none; }
+
+.gallery-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.gallery-head h2 { max-width: none; font-size: clamp(2.25rem, min(4.6vw, 9svh), 4.5rem); } .gallery-nav { flex: none; margin: 0 0 8px; }
+.gallery { margin-top: clamp(16px, 4svh, 48px); }
+.gcard { height: clamp(370px, 68svh, 660px); }
+.gcard div { padding: clamp(20px, 3.6svh, 34px) clamp(24px, 2.4vw, 34px) clamp(12px, 2svh, 24px); }
+.gcard img, .gcard:nth-child(even) img { height: auto; flex: 0 1 auto; min-height: 0; object-fit: cover; object-position: 50% 0; }
+
+.colour .device { width: min(100%, 36svh, 370px); }
+.swatches, .icons { margin-top: clamp(14px, 4svh, 48px); }
+
+.crew img { width: clamp(120px, 24svh, 200px); height: auto; margin-bottom: clamp(18px, 4svh, 44px); }
+.details dl { margin-top: clamp(18px, 5svh, 72px); }
+.details dl div { padding: clamp(12px, 2.4svh, 24px) 0; }
+.plans, .fineprint { margin-top: clamp(22px, 6svh, 84px); }
+.closing img { width: clamp(76px, 13svh, 112px); height: auto; margin-bottom: clamp(18px, 4svh, 36px); }
+
+@media (max-width: 820px) {
+  :is(.train, .colour, .clock, .mind) .wrap { gap: clamp(16px, 3.4svh, 40px); }
+  .clock .wrap { display: grid; grid-template-columns: 1fr; padding-top: 0; }
+  .fan { height: auto; gap: 22px; } .fan .device, .fan .device + .device { width: min(42vw, 25svh); --lift: 0px; }
+  /* Five things on a phone: the picture, one line about it, and a row to swipe. */
+  .viewer { display: flex; flex-direction: column; align-items: stretch; height: clamp(360px, 72svh, 760px); }
+  .views img { max-height: 94%; }
+  .views { flex: 1; min-height: 0; height: auto; }
+  .views img:nth-child(-n+4) { width: auto; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 82px 16px 16px; scroll-padding: 16px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip, .chip.on { flex: none; width: auto; background: #FFF; border-radius: 22px; transition: background .2s, color .2s; }
+  .chip.on { background: #1D1D1F; color: #FFF; }
+  .chip button { min-height: 44px; padding: 0 18px; font-size: 1rem; } .chip i { display: none; }
+  .chip > div, .chip.on > div { display: block; position: absolute; left: 0; right: 0; bottom: 72px; height: 66px; pointer-events: none; }
+  .chip p, .chip.on p { padding: 0 20px; text-align: center; text-wrap: balance; font-size: 1rem; line-height: 1.35; }
+  .pair { gap: clamp(22px, 5svh, 56px); } .pair img { max-width: min(100%, 42svh); }
+  .muscles { gap: clamp(8px, 1.6svh, 15px); }
+  .mind .split, .mind .split :is(h2, .lede) { text-align: center; margin-left: auto; margin-right: auto; }
+  .cube { width: min(100%, 50svh); }
+  /* Two rooms, one above the other, each with its words beside it. */
+  .rooms { gap: 14px; } .rooms figure { height: clamp(190px, 35svh, 340px); flex-direction: row; align-items: center; text-align: left; }
+  .rooms img { width: 50%; height: 100%; flex: none; -webkit-mask: linear-gradient(90deg, #000 70%, transparent); mask: linear-gradient(90deg, #000 70%, transparent); }
+  .rooms figcaption { padding: 0 20px 0 12px; } .rooms h3 { font-size: 1.5rem; margin-bottom: 8px; } .rooms p { font-size: .9375rem; line-height: 1.36; margin: 0; }
+  .gallery-nav { display: none; }
+  /* The phone on the left, what changes it on the right. */
+  .colour .split { grid-template: "h h" auto "l l" auto "d s" auto "d n" auto "d i" 1fr / auto 1fr; gap: 0 28px; }
+  .colour .split > .rise { display: contents; }
+  .colour h2 { grid-area: h; } .colour .lede { grid-area: l; margin-bottom: clamp(18px, 3.6svh, 36px); }
+  .colour .device { grid-area: d; width: min(46vw, 27svh); margin: 8px 0 8px 8px; }
+  .swatches { grid-area: s; margin: 0 0 0 -8px; flex-wrap: wrap; gap: 4px; } .swatch-name { grid-area: n; margin: 2px 0 0; }
+  .icons { grid-area: i; align-self: end; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 8px; max-width: 220px; }
+}
+@media (max-width: 734px) {
+  :root { --air: clamp(10px, 2.2svh, 24px); }
+  :is(.statement, .crew) { min-height: 72svh; }
+  h2, .split h2, .clock h2 { font-size: min(2.5rem, 9.8vw, 7svh); }
+  :is(.colour, .mind, .closing, .small) h2 { font-size: min(2.75rem, 11vw, 7.4svh); }
+  .log button { height: clamp(46px, 8.2svh, 62px); }
+  .barphoto { --h: clamp(150px, 29svh, 300px); -webkit-mask: none; mask: none; }
+  .gallery-head h2 { font-size: min(2.5rem, 9.8vw, 7svh); }
+  .readout > p { font-size: min(4.75rem, 14.6vw, 13svh); }
+  .cols-chart { height: clamp(150px, 31svh, 280px); }
+  .huge-line { font-size: min(3.25rem, 13vw, 8.6svh); }
+  .plot { height: clamp(150px, 27svh, 250px); }
+  .small { display: flex; flex-direction: column-reverse; padding-top: calc(52px + var(--air)); }
+  .small img { flex: 1; height: 100%; min-height: 0; margin-top: -4svh; object-position: 50% 30%; }
+  .small picture { flex: 1; min-height: 0; } .small p { margin: 12px 0 18px; font-size: 1.0625rem; }
+  .gcard { height: clamp(350px, 65svh, 560px); } .gcard div { padding: 22px 24px 12px; }
+  .details dl { grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .details dl div { display: block; padding: clamp(8px, 1.5svh, 16px) 0; font-size: .875rem; line-height: 1.32; }
+  .details dd { margin-top: 3px; }
+  .fineprint { font-size: .75rem; line-height: 1.4; }
+}
+@media (max-width: 1000px) and (min-width: 735px) { .details dl { grid-template-columns: 1fr 1fr; } .details dl div { display: block; } }
 
 @media (prefers-reduced-motion: reduce) {
   .rise { transform: none; transition: opacity .4s ease; }

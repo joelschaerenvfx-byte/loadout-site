@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="auth/mark-light.png">
 <link rel="apple-touch-icon" href="auth/mark-light.png">
-<link rel="stylesheet" href="home.css?v=5">
+<link rel="stylesheet" href="home.css?v=6">
 </head>
 <body>
 
@@ -124,7 +124,7 @@
         <img src="img/close/climb.webp" width="1166" height="1678" loading="lazy" alt="Build to a Max in LoadOut: 72.5, 97.5, 120 and 135 kilograms, then 145 for one rep.">
         <img src="img/close/superset.webp" width="1166" height="1741" loading="lazy" alt="A superset in LoadOut: barbell bench press, then barbell bent-over row.">
         <img src="img/close/note.webp" width="1166" height="1256" loading="lazy" alt="Back squat in LoadOut with a pinned note, Rack on pin 14, pause the first rep, and an RPE for each set.">
-        <img class="deep" src="img/close/guide.webp" width="1206" height="2246" loading="lazy" alt="The back squat guide in LoadOut, with the first steps of the lift.">
+        <img class="card" src="img/close/steps.webp" width="1206" height="1076" loading="lazy" alt="The back squat guide in LoadOut, with the first steps of the lift.">
       </div>
       <div class="chips">
         <div class="chip on"><button type="button" aria-expanded="true"><i></i>Rep ranges</button><div><p>Hit the top of the range on every set, and the plan puts the weight up for next time.</p></div></div>
@@ -173,6 +173,11 @@
     </div>
     <div class="spin" id="spin" role="img" aria-label="December’s plate: red, with a steel hub and the letters D E C."><canvas width="900" height="900"></canvas></div>
     <p class="hint">Drag to turn it</p>
+  </div>
+</section>
+
+<section class="year black" data-dark aria-label="Your year and your muscle balance">
+  <div class="wrap">
     <div class="pair">
       <article class="rise">
         <h3>Your year, on one&nbsp;bar.</h3>
@@ -207,11 +212,16 @@
 </section>
 
 <section class="mind" id="mind" data-dark aria-labelledby="mind-title">
-  <div class="wrap rise">
+  <div class="wrap split">
+  <div class="rise">
     <h2 id="mind-title">The other half of&nbsp;lifting.</h2>
     <p class="lede">Calm before a heavy set. Quiet after a hard day. <b>A whole tab for your head,</b> in the same app as your training.</p>
   </div>
   <div class="cube"><video id="breathe" src="video/breathe.mp4" poster="img/cards/breathe.webp" width="960" height="1114" muted loop playsinline preload="none" aria-label="Box breathing in LoadOut: a light runs along the edges of a glass cube. Breathe in, hold, breathe out, hold."></video></div>
+  </div>
+</section>
+
+<section class="mind rest" data-dark aria-label="Soundscapes and sleep stories">
   <div class="rooms">
     <figure class="pines"><img src="img/scene/pines.webp" width="1206" height="1062" loading="lazy" alt="Two snowy pines, lit from inside, from a LoadOut soundscape."><figcaption><h3>Snowy Pines</h3><p>Soundscapes that play as long as you like, then fade out.</p></figcaption></figure>
     <figure class="fire"><img src="img/scene/fire.webp" width="1206" height="1079" loading="lazy" alt="A small campfire on two logs, from a LoadOut sleep story."><figcaption><h3>The Bookshop After&nbsp;Hours</h3><p>Sleep stories told slowly, each in one quiet place.</p></figcaption></figure>
@@ -222,6 +232,10 @@
 <section class="band weeks" aria-labelledby="life-title">
   <div class="wrap gallery-head rise">
     <h2 id="life-title">For the weeks that <span class="soft">don’t go to&nbsp;plan.</span></h2>
+    <div class="gallery-nav">
+      <button type="button" data-prev aria-label="Previous" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-next aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
   </div>
   <ul class="gallery" id="gallery" tabindex="0" aria-label="For the weeks that don’t go to plan">
     <li class="gcard"><div><h3>Life happens.</h3><p>Mark a deload, a holiday or sick days. Your streak waits.</p></div><img src="img/cards/calendar.webp" width="900" height="837" loading="lazy" alt="The LoadOut calendar for December with training days, a deload week, sick days and a holiday marked."></li>
@@ -230,10 +244,6 @@
     <li class="gcard"><div><h3>Bench taken?</h3><p>Swap the exercise for this workout. The plan stays as it is.</p></div><img src="img/cards/swap.webp" width="900" height="1087" loading="lazy" alt="The Swap Exercise menu in LoadOut, listing alternatives to the barbell bench press."></li>
     <li class="gcard"><div><h3>Bring your history.</h3><p>Import the CSV from your old app. Workouts you repeat become plans.</p></div><img src="img/cards/import.webp" width="900" height="900" loading="lazy" alt="LoadOut’s import preview: 273 workouts and 3,822 sets, found as the plans Legs, Pull and Push."></li>
   </ul>
-  <div class="wrap gallery-nav">
-    <button type="button" data-prev aria-label="Previous" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button type="button" data-next aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
 </section>
 
 <section class="colour" id="colour" data-dark aria-labelledby="colour-title">
@@ -343,6 +353,6 @@
 </footer>
 
 <script src="hero.js?v=2"></script>
-<script src="home.js?v=7"></script>
+<script src="home.js?v=8"></script>
 </body>
 </html>

@@ -423,6 +423,9 @@
     chips.forEach((chip, i) => chip.querySelector('button').addEventListener('click', () => {
       chips.forEach((c, k) => { c.classList.toggle('on', k === i); c.querySelector('button').setAttribute('aria-expanded', k === i); });
       views.forEach((v, k) => v.classList.toggle('on', k === i));
+      // On a phone the names are a row to swipe: bring the chosen one to the middle.
+      const row = chip.parentElement;
+      row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
     }));
     // The other pictures arrive just before they can be asked for.
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); views.forEach(v => { v.loading = 'eager'; }); } }, { rootMargin: '600px' }).observe(viewer);
